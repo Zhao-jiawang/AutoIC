@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 路线图</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item active" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">06 / 路线图</div>
+        <h1>短中长期目标</h1>
+        <p class="lead">从开源 MPW 流片到 Chiplet / 3DIC 扩展，分四个阶段推进。</p>
+      </div>
+
+      <h2>四阶段总览</h2>
+
+      <div class="card accent">
+        <div class="card-title">短期（已完成 → 当前）</div>
+        <h3 style="margin:8px 0;">Phase 0 + Phase 1 + Phase 2</h3>
+        <p>工具链验证、单 backbone MVP、多 backbone 基础设施 + 流片级签核能力。</p>
+        <p><strong>下一站：Production Restore 阶段</strong>。N+30 出 ChipTop GDS 之后，逐项修复 14 项 tape-out 妥协（详见<a href="05-progress.html">当前进展</a>页）。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">中期（月 9–18）</div>
+        <h3 style="margin:8px 0;">Phase 3 — 11-Agent 量产化扩展（4 个子阶段）</h3>
+        <p style="margin:8px 0;">把 Phase 1-2 的 9-agent 框架扩展到 <strong>11-agent</strong>，按 spec 自适应激活 03 Packaging Architecture + 09 DFT，引入商业 EDA + chiplet 路径，覆盖 MCU → 高端 AI 加速器全光谱。</p>
+        <ul>
+          <li><strong>3a · Foundation（月 9–12）</strong>：03 Packaging Arch Agent + 09 DFT Agent 落地 · 5 必问 + 2 可选字段追问 · spec 确认 gate · UI Agent 4 模式全功能 · Custom RTL Agent 真正落地</li>
+          <li><strong>3b · Refinement（月 12–14）</strong>：WIOWIZ vs Tessent ATPG 评估 · Tessent license 谈判 · 多 package DSE · chip+package 联合 STA · safety_class 达 ≥99.5% coverage</li>
+          <li><strong>3c · Commercial EDA（月 14–16）</strong>：商业 EDA 全栈（DC / Innovus / PrimeTime / Calibre / Tessent ATPG）· 高级 packaging（CoWoS-S / HBM2E/3）· ECO loop 自动闭环 · Beta 2–3 个内部用户量产任务</li>
+          <li><strong>3d · Chiplet Integration（月 16–18）</strong>：新增 Chiplet Integration Agent · UCIe / BoW 2.0 / AIB D2D 选型 · ChipletPart / RapidChiplet / 3D-CIMlet / LLMCompass / Zero ASIC UCIe 集成 · 多 die 签核 · 真实 chiplet 流片</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">长期（月 18–30，可选）</div>
+        <h3 style="margin:8px 0;">Phase 4 — 真实流片</h3>
+        <ul>
+          <li>挑选 1–2 个内部用户的设计走 MPW（Sky130 OpenMPW 或商业 MPW）</li>
+          <li>跑完整流水线 → GDSII → 提交 Foundry</li>
+          <li>等待回片（3–6 个月）</li>
+          <li>测试功能、测量 PPA</li>
+          <li>发表：LLM 驱动端到端流片的论文</li>
+        </ul>
+      </div>
+
+      <h2>Chiplet 路径展开</h2>
+      <p>AutoIC 从 day 1 就把 <code>spec.topology</code> 设为一等字段。Phase 1–2 只跑 monolithic，但架构已经 chiplet-ready。</p>
+
+      <table>
+        <thead><tr><th>拓扑</th><th>引入阶段</th><th>典型场景</th></tr></thead>
+        <tbody>
+          <tr><td>monolithic</td><td>Phase 1+</td><td>边缘 AI 推理、简单 SoC、MPW pilot</td></tr>
+          <tr><td>chiplet（2.5D）</td><td>Phase 3+</td><td>高端 AI 训练 / 推理、HBM 耦合多 die</td></tr>
+          <tr><td>3DIC</td><td>Phase 3+ 研究分支</td><td>面向 3D 堆叠加速器（参考 3D-CIMlet）</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <div class="card-title">为什么 chiplet 重要</div>
+        <p>高端 AI 加速器（NVIDIA Blackwell、AMD MI300、Apple M-Ultra、Intel Ponte Vecchio、NVIDIA Rubin 2026）<strong>全部</strong>采用 chiplet 架构。低端 / 边缘加速器仍是 monolithic。
+        AutoIC 同时覆盖两条路径，与未来 5–10 年的加速器 SoC 形态对齐。</p>
+      </div>
+
+      <h2>风险登记表（精选）</h2>
+      <table>
+        <thead><tr><th>风险</th><th>严重度</th><th>缓解</th></tr></thead>
+        <tbody>
+          <tr><td>开源 EDA QoR 在 SoC 规模不够</td><td>Medium（已降级）</td><td>OpenROAD 600+ 流片记录；Basilisk 2.3M-gate 已成功</td></tr>
+          <tr><td>LLM RTL 生成在模块级不可靠</td><td>Medium</td><td>仅用于 Layer 3；强制 verification gate；MAGE 95.7% 可靠性已显示改善</td></tr>
+          <tr><td>QiMeng（CAS / ICT）2025-06 已流片 RISC-V CPU</td><td>High（新）</td><td>差异化：AI 加速器（非 CPU）；多 backbone；开源；用户自适应。不再宣称"首个端到端"</td></tr>
+          <tr><td>Verkor.io Design Conductor（2025-12）NL→GDSII</td><td>Medium（新）</td><td>差异化：AI 加速器、Sky130（非学术 ASAP7）、多 backbone</td></tr>
+          <tr><td>多 die STA / IR / 热分析无开源工具</td><td>High（新）</td><td>扩展 OpenTimer 支持 chiplet；商业 Voltus / RedHawk 备用</td></tr>
+          <tr><td>chiplet 开源 PDK / MPW 路径不成熟</td><td>High（新）</td><td>Phase 3 chiplet 输出可能只到 GDSII clean，回片暂缺。关注 CHIPS Alliance / Efabless chiplet shuttle 演进</td></tr>
+        </tbody>
+      </table>
+
+      <h2>开源策略</h2>
+      <div class="card">
+        <p>分阶段开源 — 先工具包装层，最后系统：</p>
+        <ul>
+          <li><strong>Phase 1–2</strong>：工具 wrapper、Agent 契约、benchmark suite 先行开源</li>
+          <li><strong>Phase 3</strong>：完整系统开源</li>
+          <li><strong>License</strong>：Apache 2.0（与 OpenROAD / Yosys / Sky130 PDK 兼容）</li>
+        </ul>
+      </div>
+
+      <div class="page-nav">
+        <a href="05-progress.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">05 · 当前进展</span>
+        </a>
+        <a href="07-comparison.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">07 · 同行对标</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

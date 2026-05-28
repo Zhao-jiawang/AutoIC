@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 同行对标</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item active" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">07 / 同行对标</div>
+        <h1>AutoIC 在生态中的位置</h1>
+        <p class="lead">学术与工业界 LLM-for-chip-design 工作梳理 + AutoIC 的差异化定位。</p>
+      </div>
+
+      <h2>能力矩阵对标</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>能力维度</th>
+            <th>已有最佳</th>
+            <th>AutoIC 目标</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>端到端范围</td><td>Chip-Chat：玩具 MCU</td><td>完整 AI SoC</td></tr>
+          <tr><td>Agent harness</td><td>松散对话 / 单 Agent</td><td>多 Agent 状态机</td></tr>
+          <tr><td>功能验证</td><td>Testbench 通过</td><td>PyTorch 参考闭环</td></tr>
+          <tr><td>PPA 反馈闭环</td><td>基本缺失</td><td>综合 / PD → DSE 闭环</td></tr>
+          <tr><td>负载范围</td><td>固定（少数算子）</td><td>workload-agnostic</td></tr>
+          <tr><td>后端集成</td><td>部分（ChatEDA 仅工具流）</td><td>RTL → signoff 全链路</td></tr>
+          <tr><td>Backbone 选择</td><td>单一</td><td>Gemmini / Allo / Calyx 多选</td></tr>
+          <tr><td>用户分层</td><td>未处理</td><td>6 级用户分层</td></tr>
+        </tbody>
+      </table>
+
+      <h2>关键对标对象</h2>
+
+      <h3>学术界</h3>
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">Chip-Chat (NYU, 2023)</h3>
+          <p>GPT-4 对话设计 8-bit 累加器 MCU（QTcore-A1），Sky130 流片成功。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差距</strong>：规模极小（数百行 Verilog）、人工高度介入、无系统化 harness、无验证闭环。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">AutoChip (NYU/UF, 2023)</h3>
+          <p>LLM feedback loop：simulate → identify failures → patch HDL → repeat。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差距</strong>：只做 RTL，不做后端。这就是为什么我们改名 AutoIC — 避免名字冲突。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">ChatEDA (CUHK, 2024)</h3>
+          <p>LLM Agent 调 EDA 工具完成 RTL→GDSII（写 Tcl 脚本，根据反馈调整）。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差距</strong>：工具流自动化，<em>需要已有 RTL</em>。不做设计生成。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">GPT4AIGChip (HKU, 2023)</h3>
+          <p>LLM 驱动 AI 加速器生成，模板 + few-shot，dense GEMM/Conv。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差距</strong>：仅 RTL 层；无后端；负载固定。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">QiMeng (CAS / ICT, 2025-06)</h3>
+          <p>真正的 SOTA — 已流片的 RISC-V CPU。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差异化</strong>：AutoIC 做 AI 加速器（非 CPU），多 backbone，开源，用户自适应。我们不再宣称 "首个端到端"。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">学术</span>
+          <h3 style="margin-top:8px;">NL2GDS (Bristol, 2026-03)</h3>
+          <p>开源 NL→GDSII，新近发布。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>定位</strong>：Phase 0e 深度技术对比；不排除 leverage / interop。</p>
+        </div>
+      </div>
+
+      <h3>工业界</h3>
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">ChipNeMo (NVIDIA, 2023)</h3>
+          <p>领域适配 LLM：RAG + 微调 + DAPT。工程师 Q&A、EDA 脚本生成、bug summary。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差距</strong>：明确<em>不</em>做自动设计，只做工程师助手。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">ChipAgents (Alpha Design AI)</h3>
+          <p>商业公司，$74M 融资，agentic 芯片设计。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差异化</strong>：AutoIC 开源、AI 加速器聚焦、多 backbone DSE。改名 AutoIC 就是为了避免 "ChipAgent" 命名碰撞。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">Verkor Design Conductor (2025-12)</h3>
+          <p>NL → GDSII 商业产品先例。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差异化</strong>：AI 加速器（非 CPU），Sky130（非学术 ASAP7），多 backbone，用户自适应。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">Gauntlet — "AlphaZero 时刻"（NVIDIA + UW-Madison, 2026-03）</h3>
+          <p>基于 Claude Opus 4.5 的递归 frontier expansion 系统。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>关系</strong>：部分验证 AutoIC 的 "通用 LLM 不需要 fine-tune" 假设；可借鉴递归 frontier expansion 模式。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">商业 agentic EDA（Cadence Cerebrus / AgentEngineer / Fuse）</h3>
+          <p>已在生产环境出货的商业 agentic EDA 工具。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>差异化</strong>：开源可访问性 + 新研究角度（多 backbone、NL spec）。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">工业</span>
+          <h3 style="margin-top:8px;">OpenROAD-Assistant（公测 2026-05）</h3>
+          <p>OpenROAD 项目自己的 LLM Agent（Llama3-8B + RAFT）。</p>
+          <p style="color:var(--text-faint);font-size:13px;"><strong>策略</strong>：opportunity — 直接 wrap 它作为 EDA log Q&A 子能力，不重复造轮子。</p>
+        </div>
+      </div>
+
+      <h2>AutoIC 的五点差异化</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3 style="margin-top:0;">1 · 端到端到 GDSII（不止 RTL）</h3>
+          <p style="margin:0;">大多数 LLM-for-chip 工作止步于 RTL；AutoIC 做到 DRC/LVS-clean GDSII。这是 harness 工程问题，不是 LLM capability 问题。</p>
+        </div>
+        <div class="card accent">
+          <h3 style="margin-top:0;">2 · 全光谱设计能力（MCU → 高端 AI 加速器）</h3>
+          <p style="margin:0;">同一套 agent harness 覆盖整条芯片光谱。状态机 <strong>9 → 11 自适应</strong>：03 Packaging Architecture 和 09 DFT 按 spec 自动激活。MCU 走 10-agent 路径，chiplet 高端 AI 走 11-agent 全开。同行多聚焦单一应用场景。</p>
+        </div>
+        <div class="card accent">
+          <h3 style="margin-top:0;">3 · 多 backbone DSE</h3>
+          <p style="margin:0;">现有 DSE 是单 backbone。AutoIC 让 Architecture Agent 基于负载特征在 Gemmini / Allo / Calyx 之间选择，再做参数搜索。</p>
+        </div>
+        <div class="card accent">
+          <h3 style="margin-top:0;">4 · 用户自适应技术沟通</h3>
+          <p style="margin:0;">6 级用户分层 + 贝叶斯级别估计，动态调整解释深度、决策授权粒度。学术界尚无系统化研究。</p>
+        </div>
+        <div class="card accent">
+          <h3 style="margin-top:0;">5 · 量产-aware 设计（DFT + Packaging 前置）</h3>
+          <p style="margin:0;">Phase 3+ 加入 <strong>03 Packaging Architecture</strong>（前置约束 DSE/PD/Signoff）+ <strong>09 DFT</strong>（scan/MBIST/JTAG/ATPG，stuck-at coverage ≥98%，safety-critical ≥99.5%）。同行工作多停留在 demo 级，未把量产工程要素 first-class 嵌入 harness。</p>
+        </div>
+      </div>
+
+      <div class="page-nav">
+        <a href="06-roadmap.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">06 · 路线图</span>
+        </a>
+        <a href="08-resources.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">08 · 团队与资源</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

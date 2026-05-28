@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 项目概览</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item active" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">01 / 项目概览</div>
+        <h1>AutoIC</h1>
+        <p class="lead">端到端 LLM Agent 框架 — 从自然语言到生产级集成电路设计。</p>
+      </div>
+
+      <div class="state-diagram">
+        <div class="state-diagram-inner">
+          <svg class="feedback-svg" id="feedback-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="rose-arrow-big" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="16" markerHeight="16" orient="auto">
+                <path d="M 0 0 L 16 8 L 0 16 L 4 8 z" fill="#e11d48"/>
+              </marker>
+              <marker id="human-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+              </marker>
+              <marker id="cyan-arrow" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="13" markerHeight="13" orient="auto">
+                <path d="M 0 0 L 14 7 L 0 14 L 3 7 z" fill="#0891b2"/>
+              </marker>
+            </defs>
+          </svg>
+          <div class="diagram-title">AutoIC End-to-End State Machine · NL → GDSII</div>
+
+          <!-- 起点 -->
+          <div class="flow-terminal start">
+            <div class="terminal-label">START · USER INPUT</div>
+            <div class="terminal-title">自然语言描述</div>
+            <div class="terminal-desc">"我要一颗 ResNet-18 边缘推理芯片，~1W 功耗，5mm² 面积，100 fps"</div>
+          </div>
+
+          <div class="flow-link interactive">
+            <div class="link-line"></div>
+            <div class="link-label">NL → 对话提取</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <div class="flow-phase-band purple"><span>Phase A · 交互式 · 唯一与用户对话的阶段</span></div>
+
+          <!-- 01 UI Agent -->
+          <div id="state-1" class="state-node interactive">
+            <div class="state-num">01</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">UI Agent</div>
+                <div class="state-kind">Pydantic AI · Claude Opus 4.x</div>
+              </div>
+              <div class="state-role">多轮对话提取结构化需求；推断用户技术等级（6 级分层）；动态调整解释深度；产出 <code>spec.json</code> 作为流水线契约。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">clarify_question</span>
+                <span class="state-tool">infer_user_level</span>
+                <span class="state-tool">validate_spec</span>
+                <span class="state-tool">render_explanation</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">spec.json</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <div class="flow-phase-band green"><span>Phase B · 自主式 · 10 个后端 Agent · 无人工干预（含 Phase 3+ 加入的 2 个）</span></div>
+
+          <!-- 02 Architecture -->
+          <div id="state-2" class="state-node">
+            <div class="state-num">02</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Architecture Agent</div>
+                <div class="state-kind">Pydantic AI · Claude</div>
+              </div>
+              <div class="state-role">基于负载特征选择加速器 backbone（Gemmini / Allo / Calyx+CIRCT）和拓扑（monolithic / chiplet）。失败时收缩规模 32→16→8。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">workload_dims</span>
+                <span class="state-tool">estimate_cycles</span>
+                <span class="state-tool">estimate_area</span>
+                <span class="state-tool">pdk_constraints</span>
+                <span class="state-tool">select_backbone</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">ArchSpec</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 03 Packaging Architecture (Phase 3+) -->
+          <div id="state-3" class="state-node future">
+            <div class="state-num">03</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Packaging Architecture Agent<span class="future-badge">PHASE 3+ · 高端激活</span></div>
+                <div class="state-kind">封装前置选型 · 按 spec 自适应</div>
+              </div>
+              <div class="state-role"><strong>按 spec 自动激活</strong>：高端 AI 加速器 / chiplet / FCBGA / 大 die 才走此节点；MCU / 简单 SoC / Caravel shuttle 自动跳过。激活时在 DSE 之前选定封装类型（QFN / BGA / FCBGA / CoWoS / EMIB），决定 bump/pad pattern、引脚数、热包络与寄生 RLC 模型，作为下游 DSE / PD / Signoff 的约束输入。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">package_selector</span>
+                <span class="state-tool">bump_pattern_gen</span>
+                <span class="state-tool">parasitic_extract</span>
+                <span class="state-tool">thermal_envelope</span>
+                <span class="state-tool">complexity_gate</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">PackageSpec</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 04 DSE -->
+          <div id="state-4" class="state-node">
+            <div class="state-num">04</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">DSE Agent</div>
+                <div class="state-kind">Multi-fidelity Search</div>
+              </div>
+              <div class="state-role">多保真度参数搜索：分析模型预筛 → 周期级模拟器精算 → 综合反馈校准。Phase 2 闭环 — 综合面积反馈回来调整规模。Phase 3+ 起 DSE 会把 PackageSpec 的寄生模型加入 STA 校准。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">SCALE-Sim v3</span>
+                <span class="state-tool">MAESTRO</span>
+                <span class="state-tool">Timeloop+Accelergy</span>
+                <span class="state-tool">analytical_pre_filter</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">Config</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 05 Custom RTL -->
+          <div id="state-5" class="state-node">
+            <div class="state-num">05</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Custom RTL Agent</div>
+                <div class="state-kind">LLM Codegen + Critic</div>
+              </div>
+              <div class="state-role">为 backbone 不支持的算子生成 Verilog/Chisel（Phase 3 主要落地）。Critic Agent 复查通过才传下游。Phase 1-2 多为 hardcoded fallback。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">llm_codegen</span>
+                <span class="state-tool">op_template_db</span>
+                <span class="state-tool">verilator_check</span>
+                <span class="state-tool">critic_review</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">custom_rtl/*.v</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 06 Integration -->
+          <div id="state-6" class="state-node">
+            <div class="state-num">06</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Integration / ChipTop Agent</div>
+                <div class="state-kind">SoC Assembly</div>
+              </div>
+              <div class="state-role">装配 SoC 顶层：CPU + 加速器 + L2 + 总线 + 外设；Caravel 38 pin assignment；3 时钟域 SDC；SRAM 目录选择；面积估算。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">Chipyard (sbt + firtool)</span>
+                <span class="state-tool">caravel_pin_assignment</span>
+                <span class="state-tool">multi_clock_sdc</span>
+                <span class="state-tool">select_sram_macro</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">ChipTopArtifact</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 07 Verification -->
+          <div id="state-7" class="state-node">
+            <div class="state-num">07</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Verification Agent</div>
+                <div class="state-kind">PyTorch ↔ RTL 对拍</div>
+              </div>
+              <div class="state-role">用 PyTorch 参考模型生成 cocotb 测试，Verilator 仿真比对。Phase 2 扩展到 Gemmini workload + Rocket boot 全流程功能验证。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">Verilator 5.047</span>
+                <span class="state-tool">cocotb</span>
+                <span class="state-tool">pytorch_reference</span>
+                <span class="state-tool">workload_generator</span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s6-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s6-0)"/></svg>
+                <span><span class="fail-cond">功能验证失败 · RTL bug</span> &rarr; <span class="fail-target">05 Custom RTL（重写算子）</span></span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s6-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s6-1)"/></svg>
+                <span><span class="fail-cond">集成 bug</span> &rarr; <span class="fail-target">06 Integration（重装配）</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">verified RTL</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 08 Synthesis -->
+          <div id="state-8" class="state-node">
+            <div class="state-num">08</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Synthesis Agent</div>
+                <div class="state-kind">Yosys / DC</div>
+              </div>
+              <div class="state-role">Verilog → 门级 netlist。SV 通过 sv2v 预处理避开 yosys 0.64 限制。Phase 3 升级到 DC 签核级综合。面积 &gt; 5mm² 回 DSE。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">Yosys 0.64+68</span>
+                <span class="state-tool">ABC tech mapping</span>
+                <span class="state-tool">sv2v v0.0.13</span>
+                <span class="state-tool">sky130_fd_sc_hd.lib</span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s7-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s7-0)"/></svg>
+                <span><span class="fail-cond">时序大幅 fail / 面积超 5mm²</span> &rarr; <span class="fail-target">04 DSE（收缩规模）</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">ChipTop.nl.v</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 09 DFT (Phase 3+) -->
+          <div id="state-9" class="state-node future">
+            <div class="state-num">09</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">DFT Agent<span class="future-badge">PHASE 3+ · 量产激活</span></div>
+                <div class="state-kind">可测性设计 · 按 spec 自适应</div>
+              </div>
+              <div class="state-role"><strong>按 spec 自动激活</strong>：<code>tapeout_target = production</code> 时启用（无论 MCU 还是 AI 加速器）；<code>signoff_only</code> 或 research MPW shuttle 跳过。综合后插入 Scan Chain（串接所有 flip-flop）+ MBIST（SRAM 自检）+ JTAG 边界扫描，生成 ATPG 测试向量，覆盖 stuck-at / transition / bridging fault。目标：fault coverage ≥ 98%（汽车级 ≥ 99.5%）。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">Fault (AUCOHL)</span>
+                <span class="state-tool">WIOWIZ</span>
+                <span class="state-tool">Tessent ATPG (Phase 3)</span>
+                <span class="state-tool">scan_stitcher</span>
+                <span class="state-tool">jtag_tap_gen</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">nl.v + scan + vectors</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 10 PD -->
+          <div id="state-10" class="state-node">
+            <div class="state-num">10</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Physical Design Agent</div>
+                <div class="state-kind">LibreLane / OpenROAD</div>
+              </div>
+              <div class="state-role">Floorplan → PDN → Place → CTS → Route → Streamout。Phase 2 改为<strong>分层 PD</strong>：每个 _ext 模块独立 leaf PD，顶层集成 19 个 hard macro leaves。<strong style="color:var(--cyan);">Phase 3+ 起 floorplan / PDN / IO ring / top metal routing 都受 03 PackageSpec 约束</strong>（bump pattern 决定 power 入口，pad 位置决定 IO ring 形状）。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">LibreLane 3.0.3</span>
+                <span class="state-tool">OpenROAD 26Q2</span>
+                <span class="state-tool">RePlAce / DREAMPlace</span>
+                <span class="state-tool">TritonCTS</span>
+                <span class="state-tool">TritonRoute</span>
+                <span class="state-tool">Magic streamout</span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s8-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s8-0)"/></svg>
+                <span><span class="fail-cond">布线拥塞 / post-PD 时序</span> &rarr; <span class="fail-target">08 自循环（重新 floorplan）</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">ChipTop.gds + DEF</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 11 Signoff -->
+          <div id="state-11" class="state-node">
+            <div class="state-num">11</div>
+            <div class="state-body">
+              <div class="state-header">
+                <div class="state-agent">Signoff Agent V2</div>
+                <div class="state-kind">9 并行子检查 + ECO loop</div>
+              </div>
+              <div class="state-role">MCMM STA × 3 corner（TT/SS/FF）+ DRC（KLayout+Magic 双校验）+ LVS（Netgen transistor-level）+ antenna + IR drop + EM + Efabless precheck 8/8。ECO loop budget 5 轮。<strong style="color:var(--cyan);">Phase 3+ 高端芯片：chip + package 联合 STA / IR drop / 热分析</strong>（接收 03 PackageSpec 的寄生 RLC 模型）。</div>
+              <div class="state-tools-row">
+                <span class="state-tool">OpenSTA (MCMM)</span>
+                <span class="state-tool">sky130_drc.py (自研)</span>
+                <span class="state-tool">sky130_lvs.py (自研)</span>
+                <span class="state-tool">Magic DRC</span>
+                <span class="state-tool">Netgen LVS</span>
+                <span class="state-tool">Efabless precheck</span>
+                <span class="state-tool">ECO router</span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s9-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s9-0)"/></svg>
+                <span><span class="fail-cond">少量违例</span> &rarr; <span class="fail-target">10 PD（ECO 循环 budget 5）</span></span>
+              </div>
+              <div class="fail-route">
+                <svg width="26" height="16" viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg"><defs><marker id="rose-tip-s9-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker></defs><path d="M 24 13 Q 14 13, 14 8 Q 14 3, 4 3" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" fill="none" marker-end="url(#rose-tip-s9-1)"/></svg>
+                <span><span class="fail-cond">系统性时序问题</span> &rarr; <span class="fail-target">04 DSE（降频重做）</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-link">
+            <div class="link-line"></div>
+            <div class="link-label">tape-out tarball</div>
+            <div class="link-arrow"></div>
+          </div>
+
+          <!-- 终点 -->
+          <div class="flow-terminal end">
+            <div class="terminal-label">END · DELIVERABLE</div>
+            <div class="terminal-title">GDSII · 可流片版图</div>
+            <div class="terminal-desc">DRC/LVS clean · Caravel/Caravan wrapper · Efabless precheck 8/8 · 可提交 sky130-MPW 或商业 Foundry</div>
+          </div>
+
+          <!-- 图例 -->
+          <div class="diagram-legend">
+            <div class="legend-item"><div class="legend-dot purple"></div>交互式阶段</div>
+            <div class="legend-item"><div class="legend-dot green"></div>自主式阶段</div>
+            <div class="legend-item"><div class="legend-arrow-solid"></div>正向数据流（artifact）</div>
+            <div class="legend-item"><div class="legend-arrow-dashed"></div>右侧：失败回溯路由</div>
+            <div class="legend-item"><span style="display:inline-block;width:18px;height:0;border-top:2px dashed #0891b2;position:relative;"><span style="position:absolute;right:-2px;top:-4px;width:7px;height:7px;border-right:2px solid #0891b2;border-bottom:2px solid #0891b2;transform:rotate(-45deg);"></span></span>前向约束（Phase 3+ PackageSpec → PD）</div>
+          </div>
+          <div class="diagram-legend" style="margin-top:10px;padding-top:0;border-top:none;">
+            <div class="legend-item"><span style="display:inline-block;width:14px;height:14px;background:rgba(0,0,0,0.045);border-left:3px solid var(--text);border-radius:3px;"></span><strong>人独有</strong>（skill 文档 / schema / 算法设计 / 关键架构决策）</div>
+            <div class="legend-item"><span style="display:inline-block;width:14px;height:14px;background:transparent;border-left:3px solid var(--border-strong);border-radius:3px;"></span><strong>人 + AI 协作</strong>（实现 / 测试 / 文档 / 补丁排错）</div>
+          </div>
+        </div>
+      </div>
+
+      <p style="text-align:center;color:var(--text-dim);font-size:14px;margin-top:24px;">
+        ↑ 上图即为 AutoIC 的核心：<strong>11 状态显式状态机 + 失败回溯路由</strong>（Phase 1-2 落地 9 个，Phase 3+ 加入 Packaging Architecture 和 DFT 两个量产必备 Agent）。各 Agent 各司其职，artifact 在状态间显式传递，失败时按显式路由回溯到上游 Agent，不依赖任何 master LLM 临场决策。
+      </p>
+
+      <div class="card accent" style="margin:24px 0;">
+        <div class="card-title">设计范围 · 一套框架覆盖 MCU → AI 加速器全光谱</div>
+        <p style="margin:0;">AutoIC 不是只做高端 AI 加速器，也不是只做小芯片，而是<strong>用同一套 agent harness 覆盖整条芯片光谱</strong>。状态机里的 2 个 Phase 3+ 节点（03 Packaging Arch / 09 DFT）都是<strong>按 spec 自适应激活</strong>：</p>
+        <table style="margin:10px 0 0;">
+          <thead><tr><th style="width:30%;">目标芯片</th><th>03 Packaging Arch</th><th>09 DFT</th><th>典型流水线长度</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>MCU / 简单 SoC</strong>（&lt;100 pin、低功耗）</td>
+              <td>跳过（封装后处理）</td>
+              <td>跳过（research demo）/ 启用（量产）</td>
+              <td>9 / 10 Agent</td>
+            </tr>
+            <tr>
+              <td><strong>边缘 AI 推理</strong>（Caravel shuttle、小 die）</td>
+              <td>跳过（Caravel 全包）</td>
+              <td>跳过（v1 当前）</td>
+              <td>9 Agent（v1 当前）</td>
+            </tr>
+            <tr>
+              <td><strong>中端 AI 加速器</strong>（量产）</td>
+              <td>视封装类型激活（BGA+ 激活）</td>
+              <td>启用（量产）</td>
+              <td>10 / 11 Agent</td>
+            </tr>
+            <tr>
+              <td><strong>高端 AI 加速器</strong>（FCBGA / chiplet / HBM）</td>
+              <td>必激活（多 die / D2D / 高 IO）</td>
+              <td>必启用（量产）</td>
+              <td>11 Agent 全开</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin:10px 0 0;color:var(--text-faint);font-size:13px;">激活逻辑由 02 Architecture Agent 在写 ArchSpec 时根据 <code>spec.preferences.tapeout_target</code> / <code>spec.constraints.area_budget_mm²</code> / <code>spec.topology</code> 自动判定，用户无需手工选模式。</p>
+      </div>
+
+      <div class="card purple" style="margin:0 0 24px;">
+        <div class="card-title">激活机制详解 · 用户不用懂 DFT / Packaging，UI Agent 替他翻译</div>
+        <p>03 Packaging Arch / 09 DFT 的激活分两层，全自动 — 用户只用大白话描述使用场景即可。</p>
+        <p><strong>第一层：UI Agent 把自然语言翻译成 spec</strong></p>
+        <table style="margin:6px 0 12px;">
+          <thead><tr><th style="width:40%;">用户的话</th><th>UI Agent 写入 spec</th><th>影响</th></tr></thead>
+          <tbody>
+            <tr><td>"我要量产 100 万片"</td><td><code>tapeout_target = production</code></td><td>激活 09 DFT</td></tr>
+            <tr><td>"做个研究用的 MPW shuttle"</td><td><code>tapeout_target = signoff_only</code></td><td>跳过 09 DFT</td></tr>
+            <tr><td>"做大算力 datacenter 加速卡"</td><td><code>target_market = datacenter</code> · area &gt; 50mm²</td><td>激活 03 Packaging Arch</td></tr>
+            <tr><td>"chiplet 多 die 设计"</td><td><code>topology = chiplet</code></td><td>激活 03 + Chiplet Integration Agent</td></tr>
+            <tr><td>"边缘推理小芯片，&lt;1W"</td><td><code>target_market = edge</code> · area &lt; 10mm²</td><td>跳过 03</td></tr>
+            <tr><td>"做颗简单 MCU 量产"</td><td><code>tapeout_target = production</code> · area = 1mm²</td><td>跳过 03，激活 09</td></tr>
+          </tbody>
+        </table>
+        <p><strong>第二层：Architecture Agent 自动判定布尔字段</strong></p>
+        <pre style="margin:6px 0;"><code>def decide_optional_agents(spec):
+    needs_packaging_arch = (
+        spec.topology == "chiplet" or
+        spec.constraints.area_budget_mm2 &gt; 50 or
+        spec.preferences.package_type in ["FCBGA", "CoWoS", "EMIB"] or
+        spec.preferences.target_market in ["datacenter", "hpc", "high_perf"]
+    )
+    needs_dft = (
+        spec.preferences.tapeout_target == "production" or
+        spec.preferences.expected_volume in ["mass_production", "&gt;10000", "&gt;1000"] or
+        spec.preferences.safety_class in ["automotive", "medical", "aerospace"]
+    )
+    return {"needs_packaging_arch": needs_packaging_arch, "needs_dft": needs_dft}</code></pre>
+        <p style="color:var(--text-faint);font-size:13px;margin-top:8px;">Orchestrator 读到 <code>needs_packaging_arch=true</code> 就走 02→03→04，否则 02→04 跳过；DFT 同理。用户全程不需要懂这些 — 他们只描述场景，状态机自适应展开。</p>
+      </div>
+
+      <div class="card" style="margin:0 0 24px;border-color:rgba(8,145,178,0.3);background:linear-gradient(180deg, rgba(8,145,178,0.04) 0%, var(--bg-card) 60%);">
+        <div class="card-title" style="color:var(--cyan);">三层信任链 · 保证激活决策可靠</div>
+        <p>状态机拓扑（11 / 10 / 9 Agent 全开 / 跳 03 / 跳 09 / 都跳）<strong>不能错</strong>—— 错了下游就跑废。所以激活机制设计了三层防护，确保从模糊自然语言到确定拓扑全程可靠。</p>
+
+        <h3 style="margin-top:18px;">第 1 层：UI Agent 对"激活决定型"字段显式追问，绝不靠猜</h3>
+        <p>spec 字段分两类，<strong>会改变状态机拓扑的 5 个必问字段</strong>必须直接问用户，得到明确答复才填；另有 <strong>2 个可选字段</strong>（package_type / safety_class）按场景追问：</p>
+        <table style="margin:6px 0;">
+          <thead><tr><th style="width:26%;">字段</th><th>UI Agent 的直接追问</th></tr></thead>
+          <tbody>
+            <tr><td><code>tapeout_target</code> <span style="color:var(--rose);font-size:10px;">必问</span></td><td>"这颗芯片是<strong>研究演示</strong>还是要<strong>量产</strong>？" → research_mpw / signoff_only / production</td></tr>
+            <tr><td><code>expected_volume</code> <span style="color:var(--rose);font-size:10px;">必问</span></td><td>"如果量产，预计跑多少颗？1k 以内 / 1万–10万 / 100万+"</td></tr>
+            <tr><td><code>target_market</code> <span style="color:var(--rose);font-size:10px;">必问</span></td><td>"目标市场是 edge（电池/穿戴）/ embedded（工业/汽车）/ datacenter（云端推理）/ hpc（大模型训练）"</td></tr>
+            <tr><td><code>area_budget_mm²</code> <span style="color:var(--rose);font-size:10px;">必问</span></td><td>"die 预算多大？≤2（MCU）/ 5–15（边缘 AI）/ 30–80（中端 SoC）/ 100+（datacenter / chiplet 单 die）"</td></tr>
+            <tr><td><code>topology</code> <span style="color:var(--rose);font-size:10px;">必问</span></td><td>"单 die 还是 chiplet 多 die？不确定时 Agent 帮你估算（&gt;100mm² 或工艺节点要混合 → 推荐 chiplet）"</td></tr>
+            <tr><td><code>package_type</code> <span style="color:var(--text-faint);font-size:10px;">可选</span></td><td>"封装类型有偏好吗？QFN / BGA / FCBGA / CoWoS / EMIB — 不确定的话 Agent 按 area + market 推荐"</td></tr>
+            <tr><td><code>safety_class</code> <span style="color:var(--text-faint);font-size:10px;">可选</span></td><td>"目标市场是 embedded 时追问：汽车 / 医疗 / 航空？这影响 fault coverage 目标（≥ 99.5%）"</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--text-faint);font-size:13px;">UI Agent 根据 6 级用户分层调整提问方式（L1 给候选 + 类比、L6 开放式自由填写），但<strong>5 个必问字段必须有用户的显式确认</strong>，不能空着、不能猜。其它字段（精度、PDK）允许推断 + 后续 escalation 修正。</p>
+
+        <h3 style="margin-top:22px;">第 2 层：Phase 2 启动前的 spec 确认 gate</h3>
+        <p>Mode 1 结束后不直接进入 Phase 2，UI Agent 先把<strong>完整 spec + 自动推导出的激活决策</strong>展示给用户确认：</p>
+        <pre style="margin:8px 0;line-height:1.55;"><code>═════════════════════════════════════════
+spec.json 确认（提交前最后一关）
+═════════════════════════════════════════
+
+工作负载：ResNet-18 推理 · INT8 · ~1.2G MACs
+约束：≤1W · 5mm² · 100 fps · target 500 MHz
+偏好：sky130A · tapeout_target = production · volume = 50000
+拓扑：monolithic
+封装倾向：QFN-128
+
+══ 状态机激活决策（自动推导）═════════════
+✓ 09 DFT Agent          激活（tapeout_target=production）
+✗ 03 Packaging Arch     跳过（area=5mm² · QFN 简单封装 · edge）
+
+流水线长度：10 个 Agent
+预估 wall time：~18 小时
+预估 LLM 成本：~$28
+
+[✓ 确认开始 Phase 2]   [← 修改 spec]
+═════════════════════════════════════════</code></pre>
+        <p style="color:var(--text-faint);font-size:13px;">用户一眼能发现错误（"哎我说错了我要量产"、"我要 chiplet 不是单 die"），改完再确认。Phase 2 一旦开始，状态机拓扑就锁定。</p>
+
+        <h3 style="margin-top:22px;">第 3 层：spec → 激活决策是纯 Python，不是 LLM 调用</h3>
+        <p><code>decide_optional_agents(spec)</code> 是<strong>确定性函数</strong>，给定相同 spec 必然输出相同决策，没有 LLM 幻觉风险。属于"人独有的骨架"（前面说的 schema + 算法 + state machine 转移规则）。</p>
+        <pre style="margin:8px 0;line-height:1.55;"><code>def decide_optional_agents(spec: Spec) -> ActivationFlags:
+    """Pure Python · deterministic · no LLM · same input → same output."""
+    return ActivationFlags(
+        needs_packaging_arch = (
+            spec.topology == "chiplet"
+            or spec.constraints.area_budget_mm2 &gt; 50
+            or spec.preferences.package_type in {"FCBGA", "CoWoS", "EMIB"}
+            or spec.preferences.target_market in {"datacenter", "hpc", "high_perf"}
+        ),
+        needs_dft = (
+            spec.preferences.tapeout_target == "production"
+            or spec.preferences.expected_volume not in {None, "research", "&lt;1000"}
+            or spec.preferences.safety_class in {"automotive", "medical", "aerospace"}
+        )
+    )</code></pre>
+
+        <h3 style="margin-top:22px;">整体信任链</h3>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;background:var(--bg-elev);padding:14px 18px;border-radius:8px;border:1px solid var(--border);">
+        用户描述（自然语言）<br>
+        &nbsp;&nbsp;&nbsp;│  ← <strong>LLM</strong>：UI Agent 翻译 + 对 5 个必问字段 + 2 个可选字段<em>显式追问</em><br>
+        &nbsp;&nbsp;&nbsp;↓<br>
+        spec.json（字段完整、用户确认过）<br>
+        &nbsp;&nbsp;&nbsp;│  ← <strong>纯 Python</strong>：decide_optional_agents() 推导<br>
+        &nbsp;&nbsp;&nbsp;↓<br>
+        ActivationFlags（确定性布尔）<br>
+        &nbsp;&nbsp;&nbsp;│  ← <strong>硬编码</strong>：Orchestrator 状态机路由<br>
+        &nbsp;&nbsp;&nbsp;↓<br>
+        状态机拓扑（11 / 10 / 9 Agent · 锁定）
+        </p>
+        <p style="margin-top:10px;"><strong>关键点</strong>：LLM 只在最上层翻译用户话，<strong>绝不参与状态机拓扑决策</strong>。这就是为什么 AutoIC 选"显式状态机 + 硬编码转移规则"而不是"master LLM 决定下一步"—— 关键拓扑必须可预测、可回放、可调试。</p>
+      </div>
+
+      <div class="card" style="margin:0 0 24px;border-color:rgba(217,119,6,0.3);background:linear-gradient(180deg, rgba(217,119,6,0.04) 0%, var(--bg-card) 60%);">
+        <div class="card-title" style="color:var(--amber);">封装的两条路径 · 低端 post-PD / 高端前置</div>
+        <p>封装在 AutoIC 里走<strong>两套完全不同的路径</strong>，由 spec 自动分流。这是 MCU → 高端 AI 加速器全光谱设计能力的关键所在。</p>
+        <table style="margin:10px 0 0;">
+          <thead><tr><th style="width:18%;">路径</th><th style="width:35%;">适用芯片</th><th>封装处理位置</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>低端 · post-PD 路径</strong></td>
+              <td>低/中速 SoC · MCU · sensor · 消费类 ASIC · 线键合 QFN/QFP &lt;100 pin · 学术 / MPW shuttle（Caravel / TinyTapeout）</td>
+              <td>跳过 03 Packaging Arch。封装在 GDS 之后由现有 PackagingAgent 处理（生成 Caravel wrapper + Efabless precheck）。芯片设计师完全不管 package。</td>
+            </tr>
+            <tr>
+              <td><strong>高端 · 03 前置路径</strong></td>
+              <td>高端 AI 加速器（H100 / MI300 / M-Ultra 类）· Chiplet / 多 die（HBM 耦合、D2D）· 高速 SerDes（PCIe Gen5+ / UCIe / HBM3）· 倒装芯片 FCBGA · 严格 thermal / IR drop 预算</td>
+              <td>激活 03 Packaging Arch（在 DSE 之前选定封装）。PackageSpec <strong>反向约束</strong> DSE / PD / Signoff —— bump pattern 决定 top metal 走线、IO ring 决定 floorplan、寄生 RLC 加入联合 STA、热包络驱动 power-aware placement。</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;color:var(--text-faint);font-size:13px;">分流由前面的 <code>decide_optional_agents()</code> 函数自动判定 — 用户描述里出现 "datacenter" / "chiplet" / "FCBGA" / "HBM" / "大算力" 等信号，或者 area &gt; 50mm² / 工艺节点要混合，就走前置路径。否则走 post-PD 路径。</p>
+      </div>
+
+      <div class="phase-flow-title">项目分阶段推进 · Phase 1 → Phase 4</div>
+      <div class="phase-flow">
+
+        <div class="phase-card done">
+          <span class="phase-status">✅ 已完成</span>
+          <h3>Phase 1 · 单 backbone 端到端 MVP</h3>
+          <span class="phase-time">月 1–4 · 完成于 2026-05-11</span>
+          <div class="phase-section do">
+            <span class="phase-section-head">本阶段做什么</span>
+            <ul>
+              <li>锁定参考组合：<strong>Gemmini + Rocket-Small + Sky130HD + ResNet-18</strong></li>
+              <li>实现 9 个 Agent minimal 版（UI / Arch / RTL / DSE / Synth / PD / Verif / Signoff + Orchestrator）</li>
+              <li>LangGraph 状态机 + SQLite checkpointer 落地</li>
+              <li>自研 sky130_drc.py / sky130_lvs.py 替代 KLayout</li>
+              <li>跑通 NL → GDSII 闭合的最小流水线</li>
+            </ul>
+          </div>
+          <div class="phase-section dod">
+            <span class="phase-section-head">结束标志（DoD）</span>
+            <ul>
+              <li><strong>147/147</strong> 单元测试通过（M0–M4）</li>
+              <li>DRC <strong>0 violations</strong> on 21.45M shapes</li>
+              <li>LVS <strong>287K cells</strong> 全匹配</li>
+              <li>commit <code>d2c9e97</code> · git tag <code>phase1-done</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="phase-arrow">→</div>
+
+        <div class="phase-card running">
+          <span class="phase-status">🟡 进行中（N+30）</span>
+          <h3>Phase 2 · 多 backbone + DSE 闭环 + 流片级签核</h3>
+          <span class="phase-time">月 4–9 · 基础设施 M0–M9 完成</span>
+          <div class="phase-section do">
+            <span class="phase-section-head">本阶段做什么</span>
+            <ul>
+              <li>切换 PD 驱动：raw ORFS → <strong>LibreLane 3.0.3</strong></li>
+              <li>新增 4 个 Agent：ChipTopIntegration / CTS / Packaging / SignoffV2</li>
+              <li>加 Allo backbone 适配器（多 backbone 选型）</li>
+              <li>DSE 闭环：综合面积反馈回 Architecture</li>
+              <li>签核拆为并行子检查（DRC / LVS / STA×3corner / antenna / IR / EM）+ ECO loop</li>
+              <li>修复 14 项 tape-out 妥协（Production Restore 阶段）</li>
+            </ul>
+          </div>
+          <div class="phase-section dod">
+            <span class="phase-section-head">结束标志（DoD）</span>
+            <ul>
+              <li><code>auto-chip run --target sky130-mpw -s "&lt;NL&gt;"</code> 产出 <strong>precheck-clean Caravel tarball</strong></li>
+              <li>14 项 tape-out 妥协全部 ❌→✅</li>
+              <li>MCMM STA 全 corner clean（TT/SS/FF）</li>
+              <li>Efabless precheck <strong>8/8</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="phase-arrow">→</div>
+
+        <div class="phase-card planned">
+          <span class="phase-status">🔵 规划中</span>
+          <h3>Phase 3 · 量产化扩展（DFT + 封装 + Chiplet + 商业 EDA）</h3>
+          <span class="phase-time">月 9–18</span>
+          <div class="phase-section do">
+            <span class="phase-section-head">本阶段做什么</span>
+            <ul>
+              <li><strong>DFT Agent（量产必备）</strong>：scan chain + ATPG + MBIST + JTAG，目标 fault coverage ≥ 98%</li>
+              <li><strong>Packaging Architecture Agent（前置）</strong>：QFN/BGA/FCBGA/CoWoS 封装选型 + bump pattern + 寄生 RLC，约束反喂 DSE/PD</li>
+              <li>UI Agent 全功能：4 模式 + <strong>6 级用户分层估计器</strong>（贝叶斯）</li>
+              <li>Custom RTL Agent 真正落地（LLM 生成 + Critic 复查）</li>
+              <li><strong>Chiplet 路径首次激活</strong>：新增 Chiplet Integration Agent（D2D / 多 die 集成）</li>
+              <li>集成 ChipletPart / Chiplet-Gym / 3D-CIMlet / LLMCompass / UCIe phy</li>
+              <li>多 die 签核：top-level STA / package IR / EM / thermal</li>
+              <li>商业 EDA：DC / Innovus / PrimeTime / Calibre / Tessent ATPG</li>
+              <li>Beta：2–3 个内部用户跑真实量产级任务</li>
+            </ul>
+          </div>
+          <div class="phase-section dod">
+            <span class="phase-section-head">结束标志（DoD）</span>
+            <ul>
+              <li>状态机扩展至 <strong>11 个 Agent</strong>（含 DFT + Packaging Arch）</li>
+              <li>至少 1 个 chiplet 设计输出 GDSII clean</li>
+              <li>fault coverage <strong>≥ 98%</strong>（ATPG 报告齐全）</li>
+              <li>Beta 用户至少 1 个完成端到端量产任务</li>
+              <li>商业 EDA 全栈打通（含 Tessent ATPG license）</li>
+              <li>系统稳定 · 文档完备 · 可对外开源</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="phase-arrow">→</div>
+
+        <div class="phase-card optional">
+          <span class="phase-status">⚪ 可选</span>
+          <h3>Phase 4 · 真实流片 + 硅级验证</h3>
+          <span class="phase-time">月 18–30 · 可选</span>
+          <div class="phase-section do">
+            <span class="phase-section-head">本阶段做什么</span>
+            <ul>
+              <li>从 Phase 3 Beta 中挑 1–2 个有产业价值的设计</li>
+              <li>选 MPW shuttle（Sky130 OpenMPW / 商业 Sky130，~$10–12K/设计）</li>
+              <li>跑完整 AutoIC 流水线产出 tape-out tarball</li>
+              <li>提交 Foundry → 等待回片 3–6 个月</li>
+              <li>回片测试：ResNet-18 推理对拍 PyTorch + PPA 实测（SMU 功耗 / fps / die photo）</li>
+              <li>对照 DSE 阶段的 SCALE-Sim / MAESTRO 预测评估模型精度</li>
+            </ul>
+          </div>
+          <div class="phase-section dod">
+            <span class="phase-section-head">结束标志（DoD）</span>
+            <ul>
+              <li><strong>硅样品工作</strong>：实测对拍 PyTorch 黄金参考一致</li>
+              <li>PPA 实测 vs 预测有据可考</li>
+              <li>发表 <strong>LLM 端到端流片论文</strong>，含硅证据</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <h2>构建期人工贡献 · 人类如何参与搭建 AutoIC</h2>
+      <p>AutoIC 不是"凭空跑出来"的 — 整个 agent harness 框架的<strong>骨架、契约、知识、工具集成、补丁</strong>都需要人类设计与撰写。下面按 <strong>9 个 Agent 各自需要人做什么</strong> + <strong>项目级跨 Agent 的人工工作</strong> 两个维度梳理。状态图左侧已对每个 Agent 标注了对应贡献，下方再展开细节。</p>
+
+      <h3>按 Agent 划分的构建工作（与上图左侧标注一一对应）</h3>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">01 · UI Agent · 类别 1 · spec 文档</div>
+          <ul>
+            <li>UI Agent 4 模式 spec（Mode 1 SPEC / Mode 2 PROGRESS / Mode 3 ESCALATION / Mode 4 REPORT）</li>
+            <li>6 级用户分层估计器算法（贝叶斯估计 + 词汇/文件/问题深度/自我标识 5 类信号）</li>
+            <li>18 个对话风格变体（每个 spec 字段 × L1/L3/L6 三种风格的 prompt 模板）</li>
+            <li><strong>Workload Representative Library v0.4+</strong>：人工标注 5 个代表模型的 op-mix / MAC 密度 / memory pattern / 量化建议 / 参考 PyTorch 实现</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">02 · Architecture Agent · 类别 2 · Agent 算法</div>
+          <ul>
+            <li>Architecture Agent spec（含决策逻辑 6 步、failure modes、quality gate）</li>
+            <li>Backbone match-score 算法（workload 特征 → backbone 评分 0-1）</li>
+            <li>三层 SoC 分解策略（Layer 1 固定地基 / Layer 2 参数化 backbone / Layer 3 自定义 RTL）</li>
+            <li>architecture.json schema · alternatives_considered 字段设计（追溯性，便于复盘）</li>
+            <li>chiplet 分支决策逻辑（Phase 3+：reticle 限制 / 工艺节点混合需求 / 用户偏好触发）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">03 · DSE Agent · 类别 3 · 工具集成</div>
+          <ul>
+            <li>DSE Agent spec · 4-stage 多保真度搜索流程（分析模型 → 周期级 → Yosys 快综 → 全综 + PnR）</li>
+            <li>SCALE-Sim v3 集成（含 np.max patch）· MAESTRO 集成 · Timeloop+Accelergy 集成</li>
+            <li><strong>Sky130 calibration</strong>：人工测量 Phase 1 Mesh 8×8 实际 PPA，得到 1.69 ratio anchor 修正分析模型</li>
+            <li>Pareto front 展示与权衡呈现逻辑</li>
+            <li>Chiplet 分支：ChipletPart / Chiplet-Gym / 3D-CIMlet / LLMCompass 集成规划（Phase 3+）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">04 · Custom RTL Agent · 类别 4 · 模板库</div>
+          <ul>
+            <li>Custom RTL Agent spec · LLM-RTL 生成流程</li>
+            <li>Critic Agent 复查机制（生成 → 编译检查 → critic → 通过才传下游）</li>
+            <li><strong>op_template_db 算子模板库</strong>：人工编写常见算子（Conv / MatMul / ReLU / Softmax / GELU 等）的 Verilog 模板作为 few-shot</li>
+            <li>Phase 1–2 hardcoded fallback（LLM 失败时的兜底逻辑）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">05 · Integration / ChipTop · 类别 2 · Agent 算法</div>
+          <ul>
+            <li>ChipTopIntegrationAgent (M2)</li>
+            <li>Caravel 38-pin pinmux 规划（哪些信号占哪些 pin，避免冲突）</li>
+            <li>3 时钟域 multi-clock SDC 生成器（Caravel 66 MHz / Rocket 33 MHz / SPI 16.5 MHz）</li>
+            <li>SRAM macro selection 策略（按 width × depth × ports 在 sky130_sram_macros 中匹配）</li>
+            <li>caravel_user_proj wrapper Verilog generator</li>
+            <li>shuttle 面积估算器</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">06 · Verification Agent · 类别 3 · 工具集成</div>
+          <ul>
+            <li>PyTorch ↔ RTL 对拍框架（reference activation extraction → cocotb tests）</li>
+            <li>Verilator 5.047 wrapper · cocotb 集成</li>
+            <li>Reference 提取流程（从用户模型生成 testbench 输入向量 + 期望输出）</li>
+            <li>Quantization gate（int8/int4 ULP threshold）</li>
+            <li>Phase 2 Gemmini workload + Rocket boot 全流程验证脚本</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">07 · Synthesis Agent · 类别 5 · 工具补丁</div>
+          <ul>
+            <li>Yosys wrapper（统一参数 + 输出解析）</li>
+            <li><strong>sv2v 预处理</strong>：当 yosys 0.64 不能解析 Chipyard 的 SV 时，用 sv2v 先转 V — 这是人工发现并配置的解决方案</li>
+            <li>Synthesis → DSE 反馈闭环：综合实际面积反馈回 DSE Agent 调整规模</li>
+            <li>SDC template · 时序约束生成器</li>
+            <li>yosys-Python 包装（让 librelane 调用本地 yosys 而非 oss-cad-suite 那个不带 -y 的版本）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">08 · Physical Design Agent · 类别 5 · 架构 + 补丁（重点）</div>
+          <ul>
+            <li>LibreLane 3.0.3 集成 + runner (M5)</li>
+            <li><strong>5 处 librelane↔OpenROAD API patches</strong>（global_connect / est:: / set_wire_rc / cts / drc.py）— 26Q2 OpenROAD 与 librelane 3.0.3 API 不一致时的手动 patch</li>
+            <li><strong>Path D 分层 PD 架构</strong>：每个 _ext 模块独立 leaf PD 再顶层集成（159 macro 平铺 → 19 leaf 集成的关键架构决策）</li>
+            <li><strong>Scratchpad 拆 6 sub-leaf</strong>（cc_dir / cc_banks / dcache / icache / mem / mem_0_1）— 12×11mm 怪兽拆分决策</li>
+            <li>gen_macro_placement.py（grid 布局生成器）· 8 项 leaf PD 必配项预设</li>
+            <li>compat_shim.tcl（OpenSTA 2.5.0 ↔ 2.6.x API 差异桥接）</li>
+            <li>"监控而非等待"工作流：8 类失败模式速查表 + 中间 sanity gate</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">09 · Signoff Agent · 类别 5 · 自研脚本</div>
+          <ul>
+            <li><strong>自研 sky130_drc.py</strong>（21.45M shapes / 0 violations）— 因为 klayout 0.30.8 rba plugin 坏、apt klayout 0.26.2 segfault，自己用 klayout pya Python API 写了权威 DRC 规则解析器</li>
+            <li><strong>自研 sky130_lvs.py</strong>（287K cells matched）— cell-instance level LVS，绕过 Netgen 的几百个假阳性</li>
+            <li>SignoffAgentV2 (M1)：拆分为并行子检查（DRC / LVS / STA × 3 corner / antenna / IR / EM）+ ECO loop (M9)</li>
+            <li>MCMM STA 3-corner 配置（TT_typ / SS_max_T_min_V / FF_min_T_max_V）</li>
+            <li>PackagingAgent (M4) · Caravel/Caravan wrapper 模板 · Efabless precheck 8 项</li>
+            <li>klayout_wrapper.sh（KLayout ruby segfault 时切到 Magic-only 路径）</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>跨 Agent · 项目级人工工作</h3>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">A · 设计文档体系（约 44 份）</div>
+          <ul>
+            <li><strong>12 份顶层 design docs v0.5</strong>（overview / architecture / user interaction / 9 个 agent specs / orchestrator / infrastructure / roadmap / data contracts / worked example / UI rendering / tool candidates / PDK migration）</li>
+            <li><strong>15 份 Phase 1 实施 docs</strong>（per-agent implementation specs + observability + milestones + runbook + RETRO）</li>
+            <li><strong>17 份 Phase 2 实施 docs</strong>（含 ChipTop integration / CTS / Packaging / LibreLane / Efabless shuttle + LIVE_RUN_STATE + STRICT_TAPEOUT_AUDIT + Production Restore Plan）</li>
+            <li>这是 AutoIC 工作的<strong>根基</strong>：agent 按文档执行，文档错则 agent 错</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">B · 数据契约（Pydantic schemas）</div>
+          <ul>
+            <li><code>spec.json</code> · <code>architecture.json</code> · <code>config.json</code> · <code>ChipTopArtifact</code> · <code>SignoffSubReport</code> · <code>SignoffBundle</code> · <code>CTSArtifact</code> · <code>PackagingArtifact</code></li>
+            <li>所有契约 schema + 验证规则 + 版本演化策略</li>
+            <li>这是 agent 之间通信的<strong>API</strong> — 契约错则下游全错</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">C · Orchestrator 与 state machine</div>
+          <ul>
+            <li>状态机转移表（PASS/FAIL → next state 硬编码，不依赖 LLM 临场决策）</li>
+            <li>MAX_REVISITS budgets（PD↔PD 3 次 / DSE↔DSE 5 次 / ECO loop 5 次）</li>
+            <li>BudgetTracker（LLM 调用 / wall time / 工具运行次数）</li>
+            <li>SQLite checkpointer · JSONL history logger · ArtifactStore 实现</li>
+            <li>User Interaction Broker（routing escalation 给 UI Agent）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">D · Phase 0 工具链 hands-on 验证</div>
+          <ul>
+            <li>5 个 sub-phase（0a–0f）的人工验证：13 个 EDA 工具 lock、Chipyard + Gemmini bring-up、DSE 工具评估、Harness 栈、chiplet 生态调研</li>
+            <li>9/9 smoke tests 设计与执行</li>
+            <li>AES + GCD + Ibex 全流程 RTL→GDS 经验性验证（人工跑通后才能保证 agent 跑得通）</li>
+            <li>每个工具的版本陷阱记录 + 配置文档</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">E · 测试套件与质量保证</div>
+          <ul>
+            <li>147 个 Phase 1 单元 + 集成测试（M0–M4）</li>
+            <li>每个 agent 的 stub / mock / 真实运行三档测试</li>
+            <li>回归测试 benchmark suite（workload × constraint 矩阵）</li>
+            <li>持续运行 + 失败自动归类</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">F · 研究综述与差异化定位</div>
+          <ul>
+            <li>related_work.md（LLM-for-chip-design 六大类梳理 A-F）</li>
+            <li>Round 1 + Round 2 desktop survey（state-of-tooling 2026，4 个子报告 + executive summary）</li>
+            <li>与 Verkor / QiMeng / ChipAgents / NL2GDS / Gauntlet / ChipNeMo / ChatEDA / Chip-Chat 等的差异化论证</li>
+            <li>"AutoChip" 命名冲突识别 → 改名 AutoIC 的决策</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">G · 路线图与里程碑治理</div>
+          <ul>
+            <li>Phase 0/1/2/3/4 阶段划分 + 每阶段 DoD（Definition of Done）</li>
+            <li>Phase 1 M0–M4 + Phase 2 M0–M9 共 14 个里程碑的范围 + 验收标准</li>
+            <li>Git tag 治理（phase0-*, phase1-*, phase2-m0..m9, phase2-infra-done...）</li>
+            <li>Risk register（开源 EDA QoR / LLM 可靠性 / 命名冲突 / chiplet PDK 等 20+ 项风险跟踪与缓解）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">H · Principal user mandates（项目方战略指令）</div>
+          <p>项目方负责人在关键节点下达的战略性指令，塑造项目优先级和工程文化：</p>
+          <ul>
+            <li>2026-05-14: <em>"验证通过后请立即恢复 L2，我需要的是生产级"</em></li>
+            <li>2026-05-15: <em>"你怎么老是放宽一些权限呢？要严格的端到端"</em>（引发 14 项 tape-out 妥协审计 + Production Restore plan）</li>
+            <li>2026-05-15: <em>"不要每次都是跑着然后出问题了再改，能不能监控着"</em>（引发 workflow-monitor-not-wait 工作流）</li>
+            <li>这些不在产品 spec 体系内，但是<strong>塑造项目方向</strong>的根本输入</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card accent">
+        <div class="card-title">总结：人 / Agent 的分工边界</div>
+        <p style="margin:0;">
+        简言之：<strong>人类负责骨架</strong>（spec 文档、数据契约、state machine、tool wrapper、知识库、补丁）；
+        <strong>Agent 负责血肉</strong>（在骨架内做 LLM 决策、调工具、读写 artifact）。
+        骨架的质量决定 agent 表现的上限 — 这也是为什么 12 + 15 + 17 = 44 份文档是项目最重要的资产。
+        </p>
+      </div>
+      <div class="card accent">
+        <div class="card-title">一句话定位</div>
+        <p style="font-size: 18px; color: var(--text); margin: 0; line-height: 1.6;">
+          AutoIC 接收用户对 AI 工作负载的自然语言描述，自主完成<strong>架构选型 → DSE → RTL 生成 → 综合 → 物理设计 → 签核</strong>，最终产出可流片的 <strong>GDSII</strong>。
+        </p>
+      </div>
+
+      <h2>它是什么</h2>
+      <p>AutoIC（原名 Autochip，2026-05-18 改名）是一个<strong>多 Agent 状态机</strong>系统。每个 Agent 负责芯片设计流水线的一个阶段，由 LangGraph 显式编排，跨阶段以 artifact（spec、RTL、netlist、DEF、GDS、报告）传递状态。</p>
+      <p>与"LLM 写 Verilog"、"ChatBot 答 EDA 问题"这类局部工作不同，AutoIC 关心的是<strong>把完整的、脆弱的、多阶段的芯片设计流水线跑通到 GDSII</strong>。</p>
+
+      <h2>目标用户</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">非芯片专家</div>
+          <p style="margin:0;">AI 算法/系统研究者，希望把模型部署到自研加速器但没有芯片设计经验。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">芯片工程师</div>
+          <p style="margin:0;">资深 IC 工程师把 AutoIC 当作工作流加速器，跳过重复劳动专注关键决策。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">研究团队</div>
+          <p style="margin:0;">学术机构快速探索加速器架构空间，无需养一支前后端团队。</p>
+        </div>
+      </div>
+
+      <h2>核心数字（v1 目标）</h2>
+      <div class="grid-4">
+        <div class="stat">
+          <div class="stat-value">&lt; 24h</div>
+          <div class="stat-label">端到端 wall time</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">&lt; $50</div>
+          <div class="stat-label">LLM 调用成本/设计</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">0</div>
+          <div class="stat-label">DRC / LVS 违例</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">9</div>
+          <div class="stat-label">协同 Agent</div>
+        </div>
+      </div>
+
+      <h2>v1 成功场景</h2>
+      <div class="quote">
+        用户上传一个 PyTorch ResNet-18 模型，说："我要把这个部署到边缘推理芯片上，~1W 功耗、~5mm² 面积、目标 100 fps。"<br>
+        AutoIC 自动产出 DRC/LVS clean 的 Sky130 GDSII。
+      </div>
+
+      <h2>四项研究贡献</h2>
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag green">贡献 1</span>
+          <h3 style="margin-top:10px;">系统化 Agent Harness</h3>
+          <p style="margin:0;">面向完整 AI 加速器 SoC 的系统化 Agent 编排：显式状态机、per-stage 专家 Agent、artifact-based 状态、failure-aware 回溯。<span style="color:var(--text-faint);font-size:13px;">现有工作多覆盖片段（仅 RTL 生成、仅工具流驱动、玩具规模 MCU 端到端），尚未见公开发表的同等规模 AI 加速器 SoC 端到端 harness。</span></p>
+        </div>
+        <div class="card">
+          <span class="tag purple">贡献 2</span>
+          <h3 style="margin-top:10px;">Workload-aware 多 Backbone DSE</h3>
+          <p style="margin:0;">Architecture Agent 根据负载特征在 Gemmini / Allo / Calyx+CIRCT 之间选择 backbone，再在 backbone 内做参数搜索。现有 DSE 是单 backbone。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">贡献 3</span>
+          <h3 style="margin-top:10px;">闭环 PPA 反馈精炼</h3>
+          <p style="margin:0;">综合和 PD 的 PPA 报告反馈回 LLM 决策层，自动调整 RTL 或 config。现有 LLM-RTL 工作把 PPA 当一次性输出。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">贡献 4</span>
+          <h3 style="margin-top:10px;">自适应技术沟通</h3>
+          <p style="margin:0;">基于对话信号推断用户技术等级，调整解释深度和决策授权粒度。6 级用户分层 + 贝叶斯级别估计。</p>
+        </div>
+      </div>
+
+      <h2>项目命名说明</h2>
+      <div class="card">
+        <p style="margin:0;"><strong>项目改名 Autochip → AutoIC</strong>（2026-05-18）。原因：避免与 NYU AutoChip 论文（RTL 生成工具）以及 $74M 融资的 ChipAgents 公司冲突；新名字也更好覆盖 ASIC / Chiplet / 3DIC 的演进路线。内部代码仓库和 pod 路径暂不批量改名，外部公开材料一律用 AutoIC。</p>
+      </div>
+
+      <div class="page-nav">
+        <span></span>
+        <a href="02-background.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">02 · 背景与问题</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+  // 失败回溯路由：from 状态编号 → to 状态编号
+  // lane 由跨度决定：跨度越大走越外侧，避免长线穿过短线
+  const routes = [
+    { from: 11, to: 10, label: 'ECO 循环',         lane: 1 },  // 跨 1
+    { from: 7, to: 5, label: 'RTL bug',          lane: 2 },  // 跨 2
+    { from: 8, to: 4, label: '时序 / 面积超',     lane: 3 },  // 跨 4
+    { from: 11, to: 4, label: '系统性时序降频',    lane: 4 }   // 跨 6
+  ];
+
+  // 前向约束路由（Phase 3+）：from → to，跳过中间状态直接施加约束
+  const constraintRoutes = [
+    { from: 3, to: 10, label: 'PackageSpec 约束 floorplan / PDN / IO ring', lane: 5 },
+    { from: 3, to: 11, label: 'chip + package 联合 STA / IR / 热',           lane: 6 }
+  ];
+
+  // 左侧人工构建标注：🔑 = 必须人做（AI 替代不了），无标记 = AI 协作完成
+  const humanNotes = [
+    { state: 1, cat: 1, cat_label: '01 UI Agent', items: [
+      { key: true,  text: '设计 UI Agent skill 文档（4 模式职责边界 + decision 逻辑 + failure modes）' },
+      { key: true,  text: '定义 spec.json schema（workload / constraints / preferences 契约）' },
+      { key: true,  text: '设计 6 级用户分层 Bayesian 估计算法' },
+      { key: false, text: '撰写 4 套模式 prompt（AI 草稿 + 人审改）' },
+      { key: false, text: '标注 5 个 Workload Representative' }
+    ]},
+    { state: 2, cat: 2, cat_label: '02 Architecture', items: [
+      { key: true,  text: '设计 Architecture Agent skill 文档（含 6 步决策逻辑）' },
+      { key: true,  text: '定义 architecture.json schema' },
+      { key: true,  text: '设计 backbone match-score 评分算法 + 三层 SoC 分解策略' },
+      { key: false, text: 'Agent prompt 撰写' },
+      { key: false, text: 'alternatives 追溯字段实现' }
+    ]},
+    { state: 4, cat: 3, cat_label: '04 DSE', items: [
+      { key: true,  text: '设计 DSE Agent skill 文档' },
+      { key: true,  text: '定义 config.json schema' },
+      { key: true,  text: '设计 4-stage 多保真度搜索策略' },
+      { key: true,  text: '实测 Phase 1 Mesh 8×8 拿到 Sky130 calibration anchor（hands-on）' },
+      { key: false, text: '集成 SCALE-Sim / MAESTRO / Timeloop wrapper 代码' },
+      { key: false, text: 'Pareto front 展示逻辑实现' }
+    ]},
+    { state: 5, cat: 4, cat_label: '05 Custom RTL', items: [
+      { key: true,  text: '设计 Custom RTL Agent skill 文档' },
+      { key: true,  text: '设计 Critic Agent 复查机制（generate → check → critic → 通过才下游）' },
+      { key: false, text: 'op_template_db 算子 Verilog 模板编写' },
+      { key: false, text: 'LLM-codegen flow 实现 + Phase 1-2 hardcoded fallback' }
+    ]},
+    { state: 6, cat: 2, cat_label: '06 Integration', items: [
+      { key: true,  text: '设计 ChipTopIntegrationAgent skill 文档' },
+      { key: true,  text: '定义 ChipTopArtifact schema' },
+      { key: true,  text: '设计 Caravel 38-pin 分配策略 + 3 时钟域 SDC 生成规则' },
+      { key: false, text: 'caravel_user_proj wrapper 生成器实现' },
+      { key: false, text: 'SRAM macro selection 代码' }
+    ]},
+    { state: 7, cat: 3, cat_label: '07 Verification', items: [
+      { key: true,  text: '设计 Verification Agent skill 文档' },
+      { key: true,  text: '设计 PyTorch ↔ RTL 对拍方法（reference activation extraction）' },
+      { key: false, text: '接入 Verilator + cocotb 代码' },
+      { key: false, text: 'testbench generator 实现' }
+    ]},
+    { state: 8, cat: 5, cat_label: '08 Synthesis', items: [
+      { key: true,  text: '设计 Synthesis Agent skill 文档' },
+      { key: true,  text: '设计 synthesis 面积反馈 → DSE 闭环触发条件' },
+      { key: false, text: '配置 sv2v 预处理（绕 yosys 0.64 SV bug）' },
+      { key: false, text: 'Yosys wrapper 实现 + SDC template' }
+    ]},
+    { state: 10, cat: 5, cat_label: '10 PD', items: [
+      { key: true,  text: '设计 PD Agent skill 文档' },
+      { key: true,  text: '设计 Path D 分层 PD 架构（关键架构判断）' },
+      { key: true,  text: '决定 Scratchpad 拆 6 sub-leaf（架构判断）' },
+      { key: true,  text: '维护"监控而非等待"工作流（8 类失败模式 playbook）' },
+      { key: false, text: 'LibreLane runner 实现 (M5)' },
+      { key: false, text: '5 处 librelane↔OpenROAD API patch 排错' },
+      { key: false, text: 'gen_macro_placement.py + 8 项 leaf PD 必配项' }
+    ]},
+    { state: 11, cat: 5, cat_label: '11 Signoff', items: [
+      { key: true,  text: '设计 SignoffAgentV2 skill 文档' },
+      { key: true,  text: '定义 SignoffBundle schema' },
+      { key: true,  text: '设计 ECO loop 路由（少违例 ECO / 大违例重 PD / 系统性回 DSE）' },
+      { key: true,  text: '定义 Tape-out READY 验收标准' },
+      { key: false, text: '自写 sky130_drc.py / sky130_lvs.py（AI 实现，人验证 21.45M shapes / 287K cells）' },
+      { key: false, text: 'MCMM STA 3-corner 配置 + Caravel/Caravan wrapper + Efabless precheck' }
+    ]},
+    { state: 3, cat: 2, cat_label: '03 Packaging Architecture · Phase 3+', items: [
+      { key: true,  text: '设计 Packaging Architecture Agent skill 文档' },
+      { key: true,  text: '定义 PackageSpec schema（封装类型 / bump pattern / pitch / RLC 模型 / 热包络）' },
+      { key: true,  text: '设计 package 选型决策树（功耗 → 散热 → 引脚数 → 成本 → 封装类型）' },
+      { key: true,  text: '接入 package 寄生提取（Q3D Extractor / EMX 或开源 OpenPDN）' },
+      { key: false, text: 'package 模板库（QFN / BGA / FCBGA 常见参数）' },
+      { key: false, text: 'substrate routing 与板级 reference design 生成器' }
+    ]},
+    { state: 9, cat: 5, cat_label: '09 DFT · Phase 3+ · 量产必备', items: [
+      { key: true,  text: '设计 DFT Agent skill 文档' },
+      { key: true,  text: '定义 DFTReport schema（fault coverage / scan chain 结构 / test vector 数量）' },
+      { key: true,  text: '决策 scan 策略（full scan vs partial scan vs JTAG-only）' },
+      { key: true,  text: '定义 fault coverage 目标（≥ 98% 通用 / ≥ 99.5% 汽车级）' },
+      { key: true,  text: '为 SRAM macro 选 MBIST 算法（March-C+ / Bare-Catch）' },
+      { key: false, text: 'Fault / WIOWIZ / Tessent ATPG wrapper' },
+      { key: false, text: 'Scan chain stitching 脚本 + JTAG TAP controller 模板' }
+    ]}
+  ];
+
+  function drawArrows() {
+    const diagram = document.querySelector('.state-diagram-inner');
+    const svg = document.getElementById('feedback-svg');
+    if (!diagram || !svg) return;
+
+    [...svg.querySelectorAll('path')].forEach(p => p.remove());
+    [...document.querySelectorAll('.feedback-label')].forEach(l => l.remove());
+    [...document.querySelectorAll('.human-note')].forEach(l => l.remove());
+
+    const diagramRect = diagram.getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + diagramRect.width + ' ' + diagramRect.height);
+    svg.setAttribute('preserveAspectRatio', 'none');
+
+    // 用第一个 state 算出状态卡边缘 X
+    const sample = document.getElementById('state-1');
+    const sRect = sample.getBoundingClientRect();
+    const stateRightX = sRect.right - diagramRect.left;
+    const stateLeftX  = sRect.left  - diagramRect.left;
+    const laneGap = 22;
+    const laneBase = stateRightX + 24;
+
+    // ============ 右侧失败回溯虚线 ============
+    const labelYStaggers = [0, -50, 30, 100];
+
+    routes.forEach((r, idx) => {
+      const fromEl = document.getElementById('state-' + r.from);
+      const toEl = document.getElementById('state-' + r.to);
+      if (!fromEl || !toEl) return;
+      const fr = fromEl.getBoundingClientRect();
+      const tr = toEl.getBoundingClientRect();
+      const sx = fr.right - diagramRect.left;
+      const sy = fr.top + fr.height / 2 - diagramRect.top;
+      const ex = tr.right - diagramRect.left;
+      const ey = tr.top + tr.height / 2 - diagramRect.top;
+      const lx = laneBase + (r.lane - 1) * laneGap;
+      const d = 'M ' + sx + ' ' + sy
+              + ' L ' + lx + ' ' + sy
+              + ' L ' + lx + ' ' + ey
+              + ' L ' + (ex + 10) + ' ' + ey;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#e11d48');
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('stroke-dasharray', '6 4');
+      path.setAttribute('stroke-linecap', 'square');
+      path.setAttribute('marker-end', 'url(#rose-arrow-big)');
+      path.setAttribute('opacity', '0.92');
+      svg.appendChild(path);
+
+      const labelY = (sy + ey) / 2 + (labelYStaggers[idx] || 0);
+      const label = document.createElement('div');
+      label.className = 'feedback-label';
+      label.style.top = labelY + 'px';
+      label.style.left = lx + 'px';
+      label.textContent = r.label;
+      diagram.appendChild(label);
+    });
+
+    // ============ 左侧人工构建标注 ============
+    humanNotes.forEach((n) => {
+      const el = document.getElementById('state-' + n.state);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const sy = r.top + r.height / 2 - diagramRect.top;
+      const sx = r.left - diagramRect.left;
+
+      // 分组：人独有 vs 人 + AI 协作
+      var keyItems = n.items.filter(function(it){ return it.key; });
+      var coItems  = n.items.filter(function(it){ return !it.key; });
+      var keyHtml = keyItems.map(function(it){
+        return '<li class="item-key"><span class="key-mark">🔑</span> ' + it.text + '</li>';
+      }).join('');
+      var coHtml = coItems.map(function(it){
+        return '<li class="item-co"><span class="co-mark">▸</span> ' + it.text + '</li>';
+      }).join('');
+
+      const note = document.createElement('div');
+      note.className = 'human-note cat' + n.cat;
+      var sections = '<span class="note-cat">' + n.cat_label + '</span>';
+      if (keyItems.length) {
+        sections += '<div class="note-group key-group">'
+                  + '<span class="group-head">人独有</span>'
+                  + '<ul class="note-items">' + keyHtml + '</ul>'
+                  + '</div>';
+      }
+      if (coItems.length) {
+        sections += '<div class="note-group co-group">'
+                  + '<span class="group-head">人 + AI 协作</span>'
+                  + '<ul class="note-items">' + coHtml + '</ul>'
+                  + '</div>';
+      }
+      note.innerHTML = sections;
+      note.style.top = sy + 'px';
+      note.style.right = (diagramRect.width - sx + 20) + 'px';
+      diagram.appendChild(note);
+
+      const noteRight = sx - 20;
+      const dx = sx - 5;
+      const d = 'M ' + noteRight + ' ' + sy + ' L ' + dx + ' ' + sy;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#64748b');
+      path.setAttribute('stroke-width', '1.6');
+      path.setAttribute('stroke-dasharray', '4 3');
+      path.setAttribute('marker-end', 'url(#human-arrow)');
+      path.setAttribute('opacity', '0.7');
+      svg.appendChild(path);
+    });
+
+    // ============ 前向约束路由（Packaging → PD / Signoff 等）============
+    constraintRoutes.forEach((c, idx) => {
+      const fromEl = document.getElementById('state-' + c.from);
+      const toEl = document.getElementById('state-' + c.to);
+      if (!fromEl || !toEl) return;
+      const fr = fromEl.getBoundingClientRect();
+      const tr = toEl.getBoundingClientRect();
+      const sx = fr.right - diagramRect.left;
+      const sy = fr.top + fr.height / 2 - diagramRect.top;
+      const ex = tr.right - diagramRect.left;
+      const ey = tr.top + tr.height / 2 - diagramRect.top;
+      // 约束 lane 在所有 failure lane 的外侧（lane 5 起）
+      const cx = laneBase + (c.lane - 1) * laneGap;
+      const d = 'M ' + sx + ' ' + sy
+              + ' L ' + cx + ' ' + sy
+              + ' L ' + cx + ' ' + ey
+              + ' L ' + (ex + 10) + ' ' + ey;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', '#0891b2');
+      p.setAttribute('stroke-width', '2');
+      p.setAttribute('stroke-dasharray', '7 5');
+      p.setAttribute('stroke-linecap', 'square');
+      p.setAttribute('marker-end', 'url(#cyan-arrow)');
+      p.setAttribute('opacity', '0.85');
+      svg.appendChild(p);
+
+      const labelY = (sy + ey) / 2;
+      const label = document.createElement('div');
+      label.className = 'feedback-label';
+      label.style.borderColor = '#0891b2';
+      label.style.color = '#0891b2';
+      label.style.top = labelY + 'px';
+      label.style.left = cx + 'px';
+      label.textContent = c.label;
+      diagram.appendChild(label);
+    });
+  }
+
+  function init() { setTimeout(drawArrows, 100); }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawArrows);
+  }
+  window.addEventListener('resize', () => {
+    clearTimeout(window.__rd);
+    window.__rd = setTimeout(drawArrows, 100);
+  });
+  window.addEventListener('load', drawArrows);
+})();
+</script>
+
+</body>
+</html>

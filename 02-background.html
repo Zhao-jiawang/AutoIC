@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 背景与问题</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item active" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">02 / 背景与问题</div>
+        <h1>为什么要做 AutoIC</h1>
+        <p class="lead">芯片设计的门槛太高 · LLM 已展现潜力 · 但完整的端到端流水线仍是空白。</p>
+      </div>
+
+      <h2>芯片设计的门槛</h2>
+      <p>设计一颗 AI 加速器 SoC 今天仍需要以下能力的<strong>叠加</strong>：</p>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">架构</div><p style="margin:0;">数据流、存储层次、ISA 设计</p></div>
+        <div class="card"><div class="card-title">RTL</div><p style="margin:0;">Verilog / Chisel 设计经验</p></div>
+        <div class="card"><div class="card-title">验证</div><p style="margin:0;">UVM、cocotb、形式验证</p></div>
+        <div class="card"><div class="card-title">后端</div><p style="margin:0;">综合、PD、签核</p></div>
+        <div class="card"><div class="card-title">EDA 工具</div><p style="margin:0;">Yosys / OpenROAD / Innovus / PrimeTime / Calibre</p></div>
+        <div class="card"><div class="card-title">PDK / 流片</div><p style="margin:0;">工艺规则、Foundry 接口</p></div>
+      </div>
+
+      <div class="card accent" style="margin-top:24px;">
+        <p style="margin:0;font-size:16px;color:var(--text);">
+          这些能力分散在多个专业岗位上。一个典型的芯片项目需要 <strong>5–20 名工程师</strong> 协作 <strong>6–18 个月</strong>。
+          <br><strong>"我想做一颗芯片"的门槛太高了。</strong>
+        </p>
+      </div>
+
+      <h2>LLM 在芯片设计上已有的尝试</h2>
+      <p>LLM 驱动的自动化有潜力压缩这条流水线。但现有工作只覆盖<strong>片段</strong>：</p>
+
+      <table>
+        <thead>
+          <tr><th style="width:30%;">类别</th><th>代表工作</th><th>覆盖范围</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>A · RTL 代码生成</td><td>VeriGen、RTLCoder、DAVE</td><td>单模块 Verilog 生成（数百行以内）</td></tr>
+          <tr><td>B · 领域适配 LLM</td><td>ChipNeMo (NVIDIA)、ChipGPT</td><td>工程师 Q&A、脚本生成 — <em>不做设计</em></td></tr>
+          <tr><td>C · EDA 工具代理</td><td>ChatEDA、MAGE</td><td>驱动 EDA 工具流 — <em>需要已有 RTL</em></td></tr>
+          <tr><td>D · 端到端尝试</td><td>Chip-Chat、AutoChip、GPT4AIGChip</td><td>玩具规模（8-bit MCU）或单环节</td></tr>
+          <tr><td>E · 评测基准</td><td>VerilogEval、RTLLM、HDLBits</td><td>测 pass@k，不是完整流程</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card purple" style="margin-top:24px;">
+        <div class="card-title">关键观察</div>
+        <p style="margin:0;font-size:16px;color:var(--text);">
+          没有任何已公开系统能交付 <strong>NL → 完整 AI SoC GDSII</strong> 的端到端流程。<br>
+          瓶颈不再是 "LLM 能不能写一个计数器"，而是 <strong>"能否编排长链脆弱的多阶段流水线"</strong>。<br>
+          <span style="color:var(--accent);">这是一个 harness 问题，不是 capability 问题。</span>
+        </p>
+      </div>
+
+      <h2>为什么是现在</h2>
+      <p>三个趋势让 AutoIC 在 2026 年成为可能：</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag green">趋势 1</span>
+          <h3 style="margin-top:10px;">LLM 能力跃迁</h3>
+          <p style="margin:0;">Claude Opus 4.x、GPT-5、Gemini 2.x 已能稳定处理多步、工具调用、长上下文任务。"写 Verilog → 驱动 EDA 流"的跃迁可以闭合。</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">趋势 2</span>
+          <h3 style="margin-top:10px;">开源 EDA 成熟</h3>
+          <p style="margin:0;">OpenROAD、Yosys、Magic、Verilator 已支持 Sky130 端到端开源流。OpenROAD 已 600+ 流片记录；Basilisk 2.3M 门 RISC-V SoC 在 IHP-130 完成开源流片。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">趋势 3</span>
+          <h3 style="margin-top:10px;">参数化加速器框架</h3>
+          <p style="margin:0;">Gemmini（Berkeley）、Allo（Cornell PLDI'24）、Calyx+CIRCT（LLVM）提供可配置的加速器骨架，Agent 配置参数即可而非从零写 RTL。</p>
+        </div>
+      </div>
+
+      <h2>问题的边界</h2>
+      <div class="card">
+        <p><strong>v1 (Phase 1-2) 不做</strong>（Phase 3+ 加入）：</p>
+        <ul style="margin:0;">
+          <li>MPW 回片测试（推到 Phase 4+）</li>
+          <li><strong>DFT（Scan / ATPG / MBIST / JTAG）</strong> — Phase 3+ 加入 09 DFT Agent，量产芯片必备</li>
+          <li><strong>Packaging Architecture 前置</strong> — Phase 3+ 加入 03 Packaging Arch Agent，高端 / chiplet / FCBGA 必备</li>
+          <li>商业 EDA（DC / Innovus / PrimeTime / Calibre / Tessent）— Phase 3c 集成</li>
+          <li>Chiplet 多 die — Phase 3d 加入 Chiplet Integration Agent</li>
+          <li>混合信号 / RF / 光子芯片（v1 全周期不在范围内）</li>
+          <li>训练加速器（v1 仅推理）</li>
+          <li>稀疏 / 不规则数据流（best-effort）</li>
+          <li>极致 PPA — "合理" PPA 即可</li>
+        </ul>
+        <p style="margin-top:10px;color:var(--text-faint);font-size:13px;">注：上述"Phase 3+ 加入"项 <strong>按 spec 自适应激活</strong>。MCU 量产只激活 DFT；高端 AI chiplet 全激活；研究/MPW 一个都不激活，回退到 9-agent。</p>
+      </div>
+
+      <div class="page-nav">
+        <a href="index.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">01 · 项目概览</span>
+        </a>
+        <a href="03-tech.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">03 · 技术路线</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 技术路线</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* Code-grounded 11-agent section */
+  .code-section {
+    margin: 48px 0 24px;
+    padding: 28px;
+    background: linear-gradient(135deg, rgba(5,150,105,0.04) 0%, rgba(124,58,237,0.04) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    position: relative;
+  }
+  .code-section::before {
+    content: 'FROM POD CODE';
+    position: absolute;
+    top: -10px; left: 24px;
+    background: var(--bg);
+    padding: 2px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+  .code-section h2 { margin-top: 0; }
+
+  /* State-machine swimlane */
+  .swimlane {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(70px, 1fr));
+    gap: 4px;
+    margin: 16px 0 20px;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  .swim-node {
+    position: relative;
+    padding: 10px 4px 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.3;
+  }
+  .swim-node .nu {
+    display: block;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  .swim-node.interactive { border-color: rgba(124,58,237,0.5); background: var(--purple-bg); }
+  .swim-node.interactive .nu { color: var(--purple); }
+  .swim-node.conditional {
+    border-style: dashed;
+    background: rgba(217,119,6,0.07);
+    border-color: rgba(217,119,6,0.5);
+  }
+  .swim-node.conditional .nu { color: var(--amber); }
+  .swim-node.conditional::after {
+    content: '*';
+    position: absolute;
+    top: 2px; right: 4px;
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .swim-node.terminal { background: rgba(5,150,105,0.1); }
+  .swim-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); margin: 0 0 18px; }
+  .swim-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swim-legend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid; }
+  .swim-legend i.lg-int { background: var(--purple-bg); border-color: rgba(124,58,237,0.5); }
+  .swim-legend i.lg-aut { background: var(--bg-elev); border-color: var(--border-strong); }
+  .swim-legend i.lg-cond { background: rgba(217,119,6,0.07); border-style: dashed; border-color: rgba(217,119,6,0.5); }
+
+  /* Activation rule table */
+  .activation-rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0 24px;
+  }
+  .act-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .act-card h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--amber);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .act-card ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-dim); }
+  .act-card code {
+    font-size: 11px;
+    background: var(--bg-elev);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--cyan);
+  }
+
+  /* Agent cards grid */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .agent-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .agent-card.cond { border-color: rgba(217,119,6,0.4); }
+  .agent-card.intr { border-color: rgba(124,58,237,0.4); }
+  .agent-card > summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    user-select: none;
+    list-style: none;
+    background: linear-gradient(90deg, var(--bg-card) 0%, var(--bg-elev) 100%);
+  }
+  .agent-card > summary::-webkit-details-marker { display: none; }
+  .agent-card > summary::before {
+    content: '▶';
+    font-size: 10px;
+    color: var(--text-faint);
+    transition: transform 0.15s;
+    flex: 0 0 auto;
+  }
+  .agent-card[open] > summary::before { transform: rotate(90deg); }
+  .ag-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--accent);
+    background: var(--bg-elev);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    min-width: 50px;
+    text-align: center;
+  }
+  .agent-card.cond .ag-num { color: var(--amber); border-color: rgba(217,119,6,0.4); }
+  .agent-card.intr .ag-num { color: var(--purple); border-color: rgba(124,58,237,0.4); }
+  .ag-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ag-title small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-faint);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .ag-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .ag-tag.auto { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(5,150,105,0.3); }
+  .ag-tag.intr { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(124,58,237,0.3); }
+  .ag-tag.cond { background: rgba(217,119,6,0.08); color: var(--amber); border: 1px solid rgba(217,119,6,0.3); }
+
+  .ag-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+  .ag-role {
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 14px 0 14px;
+  }
+  .ag-role code, .ag-body code {
+    font-size: 11.5px;
+    background: var(--bg-elev);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .ag-io-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ag-io-box {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .ag-io-box .lab {
+    font-size: 9.5px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1.5px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+  .ag-io-box .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+  .ag-io-box.in { border-left: 3px solid var(--cyan); }
+  .ag-io-box.out { border-left: 3px solid var(--accent); }
+
+  /* Tool signature blocks */
+  .tool-block {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+  }
+  .tool-sig {
+    color: var(--cyan);
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .tool-sig .ret { color: var(--accent); }
+  .tool-arrow { color: var(--text-faint); margin: 0 4px; }
+  .tool-desc {
+    color: var(--text-dim);
+    font-size: 11.5px;
+    margin-top: 4px;
+    font-family: 'Inter', 'PingFang SC', sans-serif;
+    line-height: 1.55;
+  }
+  .tool-desc b { color: var(--text); font-weight: 600; }
+  .tool-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+  }
+  .tool-flow .pin {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    padding: 2px 7px;
+    border-radius: 3px;
+    color: var(--text-dim);
+  }
+  .tool-flow .pin.in { color: var(--cyan); border-color: rgba(8,145,178,0.4); }
+  .tool-flow .pin.out { color: var(--accent); border-color: rgba(5,150,105,0.4); }
+  .tool-flow .ar { color: var(--text-faint); }
+  .ag-tools-head {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-faint);
+    letter-spacing: 1.5px;
+    margin: 14px 0 6px;
+    text-transform: uppercase;
+  }
+
+  /* Diff table */
+  .diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .diff-table th, .diff-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .diff-table th {
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .diff-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .diff-table td code {
+    font-size: 11px;
+    background: var(--bg-elev);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--cyan);
+  }
+
+  .code-anchor {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    display: block;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .code-anchor::before { content: '📄 '; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item active" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">03 / 技术路线</div>
+        <h1>显式状态机 + 9 个专家 Agent</h1>
+        <p class="lead">每个状态对应一个专家 Agent；状态转移（包括失败回溯）是一等公民，不依赖某个 master LLM 的临场决策。</p>
+      </div>
+
+      <h2>端到端流水线 · 9 / 10 / 11 Agent 自适应</h2>
+      <p>从自然语言到 GDSII 的状态机，<strong>Phase 1-2 落地 9 个 Agent</strong>，<strong>Phase 3+ 加入 2 个条件激活 Agent</strong>（03 Packaging Architecture / 09 DFT），形成最长 11-Agent 全开路径。第 1 阶段为<strong>交互式</strong>（仅 UI Agent 与用户对话），其余阶段<strong>全自主</strong>执行。下图展开每个 Agent 的角色、输入输出、调用工具。</p>
+      <p style="color:var(--text-faint);font-size:13.5px;margin-top:4px;">激活逻辑由 <code>decide_optional_agents(spec)</code> 自动判定，详见首页"激活机制详解"。低端 MCU/简单 SoC 跳过 03，研究/MPW 跳过 09，两个都跳就是 9-agent；高端量产+chiplet 是 11-agent 全开。</p>
+
+      <div class="flow-container">
+
+        <div class="flow-phase-label interactive">PHASE A · 交互式 · 仅此阶段与用户对话</div>
+
+        <div class="flow-stage interactive">
+          <div class="flow-stage-num">01</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">UI Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag purple">Pydantic AI Agent</span>
+                <span class="tag">Claude Opus 4.x</span>
+              </div>
+            </div>
+            <div class="flow-role">与用户多轮对话，提取结构化需求（工作负载、性能/功耗/面积目标、PDK 约束等）。基于贝叶斯级别估计推断用户技术等级（6 级分层），动态调整解释深度。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">用户 NL 描述</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">spec.json (契约)</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">clarify_question</span>
+              <span class="flow-tool">infer_user_level</span>
+              <span class="flow-tool">validate_spec</span>
+              <span class="flow-tool">render_explanation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-phase-label autonomous">PHASE B · 自主式 · 用户仅观察进度，不再多轮对话</div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">02</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Architecture Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">Pydantic AI Agent</span>
+                <span class="tag">Claude</span>
+              </div>
+            </div>
+            <div class="flow-role">基于 spec 选择加速器 backbone（Gemmini / Allo / Calyx+CIRCT）和拓扑（monolithic / chiplet）。失败回溯时收缩系统规模（如 systolic 32→16→8）。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">spec.json</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">ArchSpec (backbone + topology)</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">workload_dims</span>
+              <span class="flow-tool">estimate_cycles</span>
+              <span class="flow-tool">estimate_area</span>
+              <span class="flow-tool">pdk_constraints</span>
+              <span class="flow-tool">select_backbone</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">03</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">DSE Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">Multi-fidelity Search</span>
+              </div>
+            </div>
+            <div class="flow-role">多保真度搜索 backbone 参数空间（systolic size、缓存、bank 数等）。先分析模型预筛 → 周期级模拟器精算 → 综合反馈校准。能量模型可选 MAESTRO。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">ArchSpec</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">Config (最优参数)</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">SCALE-Sim v3</span>
+              <span class="flow-tool">MAESTRO</span>
+              <span class="flow-tool">Timeloop+Accelergy</span>
+              <span class="flow-tool">analytical_pre_filter</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">04</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Custom RTL Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">LLM RTL Gen + Critic</span>
+              </div>
+            </div>
+            <div class="flow-role">为 backbone 不支持的算子生成 Verilog/Chisel（Phase 3 主要落地）。Critic Agent 复查后才传下游。Phase 1-2 多为 hardcoded fallback。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">unsupported_ops</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">custom_rtl/*.v</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">llm_codegen</span>
+              <span class="flow-tool">op_template_db</span>
+              <span class="flow-tool">verilator_compile_check</span>
+              <span class="flow-tool">critic_review</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">05</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Integration / ChipTop Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">SoC Assembly</span>
+              </div>
+            </div>
+            <div class="flow-role">Phase 2 拆为 ChipTopIntegrationAgent。装配 SoC 顶层（CPU + 加速器 + L2 + 总线 + 外设）、Caravel 38 pin assignment、3 时钟域 SDC、SRAM 目录选择。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">Config + custom_rtl</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">ChipTopArtifact + SDC</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">Chipyard (sbt + firtool 1.75)</span>
+              <span class="flow-tool">caravel_pin_assignment</span>
+              <span class="flow-tool">default_clock_domains</span>
+              <span class="flow-tool">generate_multi_clock_sdc</span>
+              <span class="flow-tool">select_sram_macro</span>
+              <span class="flow-tool">estimate_chiptop_area</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">06</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Verification Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">PyTorch ↔ RTL 对拍</span>
+              </div>
+            </div>
+            <div class="flow-role">用 PyTorch 参考模型生成 cocotb 测试向量，跑 Verilator 仿真比对。Phase 2 扩展到 Gemmini workload + Rocket boot 全流程。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">ChipTopArtifact</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">VerificationReport</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">Verilator 5.047</span>
+              <span class="flow-tool">cocotb</span>
+              <span class="flow-tool">pytorch_reference</span>
+              <span class="flow-tool">workload_generator</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">07</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Synthesis Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">Yosys / DC</span>
+              </div>
+            </div>
+            <div class="flow-role">Verilog → 门级 netlist。Phase 1 用 Yosys + 面积 gate（&gt;5mm² 回 DSE）。Phase 3 升级到 DC 签核级综合。SystemVerilog 通过 sv2v 预处理避免 yosys 0.64 限制。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">ChipTopArtifact (Verilog)</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">ChipTop.nl.v + 报告</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">Yosys 0.64+68</span>
+              <span class="flow-tool">ABC tech mapping</span>
+              <span class="flow-tool">sv2v v0.0.13</span>
+              <span class="flow-tool">sky130_fd_sc_hd.lib</span>
+              <span class="flow-tool">SDC template</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">08</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Physical Design Agent</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">LibreLane / OpenROAD</span>
+              </div>
+            </div>
+            <div class="flow-role">Floorplan → PDN → Placement → CTS → Routing → GDS streamout。Phase 2 改为 <strong>分层 PD</strong>：每个 _ext 模块作为 hard-macro leaf 独立 PD，再顶层集成 19 个 leaves。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">ChipTop.nl.v + SDC + LEFs</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">ChipTop.gds + DEF</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">LibreLane 3.0.3</span>
+              <span class="flow-tool">OpenROAD 26Q2</span>
+              <span class="flow-tool">Magic 8.3.637</span>
+              <span class="flow-tool">RePlAce / DREAMPlace</span>
+              <span class="flow-tool">TritonCTS</span>
+              <span class="flow-tool">FastRoute / TritonRoute</span>
+              <span class="flow-tool">write_abstract_lef</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num">09</div>
+          <div class="flow-stage-body">
+            <div class="flow-stage-header">
+              <div class="flow-agent-name">Signoff Agent (V2)</div>
+              <div class="flow-agent-meta">
+                <span class="tag green">并行子检查 + ECO loop</span>
+              </div>
+            </div>
+            <div class="flow-role">流片级签核拆为 9 个并行子检查，ECO loop 自动闭环（budget 5 轮）。Phase 2 引入 MCMM STA 全 corner（TT/SS/FF × P/V/T），Caravel/Caravan wrapper + Efabless precheck。</div>
+            <div class="flow-io">
+              <div class="flow-io-cell"><div class="label">Input</div><div class="value">ChipTop.gds + DEF + netlist</div></div>
+              <div class="flow-io-cell"><div class="label">Output</div><div class="value">SignoffBundle + tarball</div></div>
+            </div>
+            <div class="flow-tools">
+              <div class="flow-tools-label">Tools</div>
+              <span class="flow-tool">OpenSTA (MCMM × 3 corner)</span>
+              <span class="flow-tool">KLayout DRC (自研 sky130_drc.py)</span>
+              <span class="flow-tool">Magic DRC</span>
+              <span class="flow-tool">Netgen LVS</span>
+              <span class="flow-tool">sky130_lvs.py</span>
+              <span class="flow-tool">antenna check</span>
+              <span class="flow-tool">IR drop / EM</span>
+              <span class="flow-tool">Efabless precheck (8 项)</span>
+              <span class="flow-tool">ECO router</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-spacer"></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-num" style="color:var(--amber);border-color:rgba(217,119,6,0.4);background:rgba(217,119,6,0.08);">▼</div>
+          <div class="flow-stage-body" style="background:linear-gradient(135deg,rgba(5,150,105,0.08),rgba(124,58,237,0.06));border-color:rgba(5,150,105,0.3);">
+            <div class="flow-agent-name" style="font-size:18px;">GDSII Tarball — 可提交 Foundry</div>
+            <p style="margin:6px 0 0;color:var(--text-dim);font-size:14px;">DRC/LVS-clean GDSII + Caravel wrapper + Efabless precheck 8/8 clean。可直接提交 sky130-MPW 或商业 Foundry。</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flow-failure">
+        <h3>失败回溯路由（state machine 一等转移）</h3>
+        <p style="color:var(--text-dim);margin:6px 0 12px;">每阶段返回 PASS / PARTIAL / FAIL / NEEDS_USER_INPUT；FAIL 触发显式回溯边到上游 Agent，不依赖某个 master LLM 临场决策。</p>
+        <table>
+          <thead><tr><th>失败位置</th><th>可能原因</th><th>回溯目标</th></tr></thead>
+          <tbody>
+            <tr><td>06 Verification</td><td>RTL bug / 集成 bug / 参考容差</td><td>→ 04 Custom RTL / 05 Integration / 01 UI</td></tr>
+            <tr><td>07 Synthesis</td><td>时序大 fail / 面积超 / 锁存器</td><td>→ 03 DSE（降规模） or 04 RTL</td></tr>
+            <tr><td>08 PD</td><td>布线拥塞 / post-PD 时序</td><td>→ PD 内迭代 or 07 Synthesis</td></tr>
+            <tr><td>09 Signoff</td><td>少量违例 / 大量违例 / 系统性时序</td><td>→ ECO loop / 重 PD / 03 DSE 降频</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="code-section">
+        <h2>代码视角 · 11-Agent 深度展开</h2>
+        <p style="color:var(--text-dim);margin:6px 0 18px;">
+          上方流程图是 Phase 1 的 9-Agent baseline。<strong>pod 上当前 mainline 已演进到 11 节点 + 2 条件激活</strong>（<code>auto_chip/orchestrator/phase3_graph.py</code>）。本节直接以 pod 代码为锚源还原每个 Agent 的职责、I/O、所调用的 tool 包装函数签名与数据流。
+        </p>
+
+        <h3 style="margin:18px 0 8px;font-size:15px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;letter-spacing:1px;">STATE MACHINE · 14 NODES</h3>
+        <div class="swimlane">
+          <div class="swim-node interactive"><span class="nu">00</span>intake</div>
+          <div class="swim-node"><span class="nu">01</span>arch</div>
+          <div class="swim-node conditional"><span class="nu">02a</span>pkg_arch</div>
+          <div class="swim-node"><span class="nu">02</span>chiptop_<br>integration</div>
+          <div class="swim-node"><span class="nu">03</span>dse</div>
+          <div class="swim-node"><span class="nu">04</span>rtl</div>
+          <div class="swim-node"><span class="nu">05</span>verify</div>
+          <div class="swim-node"><span class="nu">06</span>synth</div>
+          <div class="swim-node conditional"><span class="nu">06a</span>dft</div>
+          <div class="swim-node"><span class="nu">07</span>pd</div>
+          <div class="swim-node"><span class="nu">08</span>cts</div>
+          <div class="swim-node"><span class="nu">09</span>signoff_v2</div>
+          <div class="swim-node"><span class="nu">10</span>packaging</div>
+          <div class="swim-node terminal"><span class="nu">11</span>finalize</div>
+        </div>
+        <div class="swim-legend">
+          <span><i class="lg-int"></i>Interactive（用户输入）</span>
+          <span><i class="lg-aut"></i>Autonomous（自动执行）</span>
+          <span><i class="lg-cond"></i>Conditional（按 spec 激活）</span>
+        </div>
+
+        <h3 style="margin:24px 0 8px;font-size:15px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;letter-spacing:1px;">CONDITIONAL ACTIVATION RULES</h3>
+        <div class="activation-rules">
+          <div class="act-card">
+            <h4>02a · Packaging Arch（前置）</h4>
+            <p style="margin:0 0 6px;color:var(--text);font-size:13px;">触发任一即激活：</p>
+            <ul>
+              <li>预估 die 面积 ≥ <code>50 mm²</code></li>
+              <li><code>package</code> ∈ {FCBGA, CoWoS-S/L/R, EMIB, Chiplet-interposer}</li>
+              <li><code>market</code> ∈ {datacenter, hpc, high_perf}</li>
+              <li>显式 <code>force_packaging_arch=True</code></li>
+            </ul>
+          </div>
+          <div class="act-card">
+            <h4>06a · DFT（中段）</h4>
+            <p style="margin:0 0 6px;color:var(--text);font-size:13px;">触发任一即激活：</p>
+            <ul>
+              <li><code>volume</code> ∈ {mass_production, &gt;10k, 1k–10k}</li>
+              <li><code>safety_class</code> ∈ {automotive, medical, aerospace}</li>
+              <li>显式 <code>force_dft=True</code></li>
+            </ul>
+          </div>
+        </div>
+        <p class="code-anchor">auto_chip/orchestrator/activation.py · decide_optional_agents(UserSpec) → ActivationFlags</p>
+
+        <h3 style="margin:28px 0 8px;font-size:15px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;letter-spacing:1px;">PER-AGENT DEEP DIVE</h3>
+        <div class="agent-grid">
+
+          <details class="agent-card intr" open>
+            <summary>
+              <span class="ag-num">00</span>
+              <div class="ag-title">UI / Intake Agent<small>auto_chip/agents/ui.py</small></div>
+              <span class="ag-tag intr">INTERACTIVE</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>把自然语言需求落成结构化 <code>UserSpec</code>（market/volume/safety/package/target_freq/area_budget/workload…）；缺字段时用 Pydantic AI 反问；最终 dump 一份 <code>00_user_spec.json</code> 作为整条 pipeline 的 ground truth。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">自然语言 prompt<br>（可多轮）</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">UserSpec(pydantic)<br>→ 00_user_spec.json</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · 字段补全</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">UserSpec</span> = parse_nl_to_spec(text: str, history: list[Msg])</div>
+                <div class="tool-desc">LLM 结构化抽取 + 缺字段 followup。约束：<b>market/volume/safety</b> 直接决定后续 02a/06a 是否激活，必须明确。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">01</span>
+              <div class="ag-title">Architecture Agent<small>auto_chip/agents/architecture.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>从 UserSpec 推导 <code>ArchSpec</code> — 选定 backbone (Rocket/BOOM/Mesh-Gemmini)、systolic 维度初值、DRAM/L2/Scratchpad 容量、目标 freq；并对面积/功耗给出一阶预估，喂给 02a 判定是否需要先进封装。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">UserSpec</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">ArchSpec + area_est_mm2<br>→ 01_arch.json</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · 一阶面积/功耗估算</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = estimate_area_power(backbone, sys_dim, sram_kb, freq_mhz, pdk='sky130A')</div>
+                <div class="tool-desc">基于 Chipyard 历史 GDS 回归曲线：面积 ≈ a·sys_dim² + b·sram_kb + c；功耗按动态 ∝ freq + 漏电常数。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card cond">
+            <summary>
+              <span class="ag-num">02a</span>
+              <div class="ag-title">Packaging Arch Agent（条件激活）<small>auto_chip/agents/packaging_arch.py</small></div>
+              <span class="ag-tag cond">CONDITIONAL</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>当 ArchSpec 落在大芯片 / chiplet / 数据中心场景时，<strong>先于 RTL 集成</strong>决定封装类型（QFN → CoWoS-S/L/R / EMIB）、bump pitch、bump pattern、TDP 上限；这些反过来约束 die 物理尺寸和 IO 数量。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">ArchSpec, UserSpec</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">PkgSpec(type, pitch_um,<br>bump_map, tdp_w)</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · 封装选型 / Bump 生成</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">str</span> = _select_package_type(spec)</div>
+                <div class="tool-desc">查表 <code>_PACKAGE_TDP_W / _PACKAGE_DIE_AREA_MAX_MM2</code>：QFN 5W → FCBGA 200W → CoWoS-S 700W。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">np.ndarray</span> = _generate_bump_pattern(pkg_type, pin_count)</div>
+                <div class="tool-desc">按 pitch（55–500 µm）生成 staggered/area-array bump map。后续 PD 写 floorplan 时按这个 pin 表 placePin。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">02</span>
+              <div class="ag-title">ChipTop Integration Agent<small>auto_chip/agents/chiptop_integration.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>11 步集成流：Caravel 管脚分配 → 时钟域规划 → 多时钟 SDC → SRAM 宏选型 → user_proj_wrapper 顶层 Verilog → 面积估算 → 写 integration 文件包。本阶段还包含 <b>ECO 重试检测</b>：如果上游 signoff 失败带回 <code>eco_history</code>，自动把 accel_freq 折半再走一遍。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">ArchSpec [+PkgSpec]</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">IntegSpec + wrapper.v<br>+ chiptop.sdc + sram_list</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · Caravel/SDC/SRAM/Wrapper</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = caravel_pin_assignment(io_list, mprj_pins=38)</div>
+                <div class="tool-desc">把 ChipTop IO 映射到 Caravel <code>user_proj_wrapper</code> 的 38 根 mprj 引脚 + analog/IRQ 槽位。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">str</span> = generate_multi_clock_sdc(clk_domains, period_ns, jitter_ps)</div>
+                <div class="tool-desc">写出多时钟 SDC：core_clk / mem_clk / accel_clk，配 set_clock_groups -asynchronous。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">str</span> = select_sram_macro(width_b, depth, dual_port=False)</div>
+                <div class="tool-desc">从 sky130_sram_macros 库选最贴近的 (1RW/1R1W) 配置，回填到 wrapper Verilog。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">03</span>
+              <div class="ag-title">DSE Agent<small>auto_chip/agents/dse.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>在 (systolic_dim, scratchpad_kb, accumulator_kb, dataflow) 笛卡尔积上枚举候选点；每点跑 <code>run_scalesim</code> + <code>run_maestro</code> 拿吞吐/能效；Pareto 过滤后按 objective（perf / perf-per-watt / area-min）打分，输出 <code>BestDesignPoint</code>。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">IntegSpec + workload<br>(ResNet50/Tiny-LLM/…)</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">BestDesignPoint<br>+ pareto_csv</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · 加速器仿真</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_scalesim(sys_dim, dataflow, layer_csv, mem_cfg)</div>
+                <div class="tool-desc">系统级周期级仿真，返回 <b>throughput (GMAC/s) / utilization / cycles</b>。</div>
+                <div class="tool-flow">
+                  <span class="pin in">layer.csv</span><span class="ar">→</span>
+                  <span class="pin in">topology.cfg</span><span class="ar">→</span>
+                  <span class="pin">scale-sim</span><span class="ar">→</span>
+                  <span class="pin out">cycles.csv</span>
+                </div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_maestro(dataflow, layer_yaml, hw_yaml)</div>
+                <div class="tool-desc">分析式能效模型：返回 <b>energy_pJ / EDP / off-chip BW</b>，与 SCALE-Sim 互校验。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">list[Row]</span> = _pareto_filter(rows) → _score(row, obj)</div>
+                <div class="tool-desc">先 Pareto front（perf↑, area↓, power↓），再按用户 objective 加权打分排序。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">04</span>
+              <div class="ag-title">RTL Agent<small>auto_chip/agents/rtl.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>把 BestDesignPoint 写回 <code>chipyard_config</code>，调 <b>Chipyard sbt + firtool</b> 把 Scala/Chisel 生成器 elaborate 成 SystemVerilog；Phase 1-2 mainline 走 Chipyard fallback 路径，<b>Custom-RTL Agent v2</b>（自写 Scala 模板）只在 Phase 3 实验启用。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">BestDesignPoint<br>+ chipyard_config 名</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">RTL bundle (≈195K LoC SV)<br>→ build/chipyard/sims/…</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · Chisel 弹性化</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">Path</span> = run_chipyard_sbt(config, out_dir, target='verilog')</div>
+                <div class="tool-desc"><code>make CONFIG=… verilog</code>，内部调 sbt + firtool。已 patch <code>chipyard.py</code> 注入 <b>.conda-env/bin PATH</b> + offline SBT + proxy-refused 兜底（commit c8e377b）。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">str</span> = gemmini_config_writer(sys_dim, sp_kb, acc_kb, df)</div>
+                <div class="tool-desc">动态生成 Gemmini Scala config（4 个已知 bug 已修：trailing comma / implicit Parameters / paren 不平衡 / underscore-in-sig）。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">05</span>
+              <div class="ag-title">Verification Agent<small>auto_chip/agents/verification.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>对生成的 RTL 做 lint + 行为仿真。Phase 1 baseline 只跑 <b>100-cycle reset smoke</b>（确认能起 clk/reset、无 X 传播）；Phase 3 计划接入 Gemmini ResNet workload 与 reference golden trace 比对。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">RTL bundle</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">VerifReport(pass/fail,<br>warnings, coverage)</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · sv2v + Verilator</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">Path</span> = sv2v_convert(sv_files, out='preprocess/all.v')</div>
+                <div class="tool-desc">SystemVerilog → 纯 Verilog，喂给 yosys/verilator。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_verilator(top, sv_files, sim_main_cc, cycles=100)</div>
+                <div class="tool-desc">编译 + 跑 reset smoke。返回 <b>exit_code / log / cycle_count</b>。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">06</span>
+              <div class="ag-title">Synthesis Agent<small>auto_chip/agents/synthesis.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>挑选 synth top（开源流 <code>synth_top = "Mesh"</code>，不直接综合 30M-cell 的 ChipTop），过滤 <code>SIM_ONLY_FILES</code>（SimDRAM/SimJTAG/…），跑 Yosys → ABC → sky130 mapping；面积超 <code>AREA_LIMIT_UM2 = 5 000 000</code> 或出现 latch 即回滚到 DSE/RTL。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">VerifReport + RTL bundle</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">gate-level netlist (.v)<br>+ 05_synth_artifact.json</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · Yosys 包装</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_yosys(sv_files, top_module, target_freq_mhz, out_dir)</div>
+                <div class="tool-desc">渲染 <code>configs/yosys_template.ys</code>（read_verilog → hierarchy -check -top → proc; opt; fsm; memory; techmap; abc -liberty sky130_fd_sc_hd__tt_025C_1v80.lib; write_verilog）。返回 <b>cell_count / area_um2 / longest_path</b>。</div>
+                <div class="tool-flow">
+                  <span class="pin in">all.v</span><span class="ar">→</span>
+                  <span class="pin in">sky130.lib</span><span class="ar">→</span>
+                  <span class="pin">yosys+abc</span><span class="ar">→</span>
+                  <span class="pin out">netlist.v</span>
+                  <span class="ar">+</span>
+                  <span class="pin out">stats.json</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card cond">
+            <summary>
+              <span class="ag-num">06a</span>
+              <div class="ag-title">DFT Agent（条件激活）<small>auto_chip/agents/dft.py</small></div>
+              <span class="ag-tag cond">CONDITIONAL</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>量产/安全场景下，在 gate-level netlist 上做 <b>scan stitch + ATPG</b>：拼 scan chain、插 SE/SI/SO 端口、跑 stuck-at vector 生成；面积开销目标 <code>_AREA_OVERHEAD_FULL_SCAN_PCT = 27.5%</code>；覆盖率 gate：量产 ≥ 98%、汽车/医疗/航天 ≥ 99.5%。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">netlist.v + ConstraintSet</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">scan_netlist.v<br>+ atpg_patterns.stil<br>+ coverage_report</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · AUCOHL Fault</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">Path</span> = tools.fault.run_scan_stitch(netlist, ff_list, chain_count)</div>
+                <div class="tool-desc">把所有 DFF 串成若干 scan chain，注入 mux 切 functional/scan，加 SE/SI/SO IO pin。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = tools.fault.run_atpg(scan_netlist, fault_model='stuck_at')</div>
+                <div class="tool-desc">生成 stuck-at-0/1 测试 pattern；返回 <b>fault_coverage / pattern_count / atpg_effective</b>。低于阈值则要求 06 重综合插更多 scan-friendly cells。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">07</span>
+              <div class="ag-title">PD Agent<small>auto_chip/agents/pd.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>跑 LibreLane/ORFS 主物理流（floorplan → place → CTS → route → DRC/LVS）。开源 PD 同样以 <code>top_module="Mesh"</code> 为粒度，避免一次性吞 ChipTop。post-PD 时序 achieved &lt; <code>TIMING_THRESHOLD = 0.7 × target</code> 则回 DSE 降频或回 06 重综合。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">netlist.v + SDC<br>+ die_um/core_um/density</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">final.def + placed/routed<br>+ STA report</div></div>
+              </div>
+              <div class="ag-tools-head">Tool · ORFS/LibreLane 包装</div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_orfs(top_module, netlist, sdc, die_um, core_um, density, target_freq_mhz, out_dir)</div>
+                <div class="tool-desc">驱动 OpenROAD：floorplan + IOPlacement + global/detail placement + GR + DR；返回 <b>WNS / TNS / DRC_count / density_actual</b>。已永久 patch 5 处（global_connect / est:: / set_wire_rc / cts / drc.py）。</div>
+                <div class="tool-flow">
+                  <span class="pin in">netlist.v</span>
+                  <span class="pin in">chiptop.sdc</span>
+                  <span class="pin in">macro.lef</span>
+                  <span class="ar">→</span>
+                  <span class="pin">OpenROAD</span>
+                  <span class="ar">→</span>
+                  <span class="pin out">routed.def</span>
+                  <span class="pin out">sta.rpt</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">08</span>
+              <div class="ag-title">CTS Agent<small>auto_chip/agents/cts.py（PD 下游节点）</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>对 placed DEF 做 H-tree / Mesh CTS：插 clock buffer、平衡 skew、生成 CTS DEF；与 07 PD 共享 OpenROAD session 但作为独立 state-machine 节点，便于失败回溯（重 CTS ≠ 重 PD）。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">placed.def + clock_sdc</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">cts.def + skew_report</div></div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_cts(def_in, sdc, root_buf='clkbuf_8', max_skew_ps=100)</div>
+                <div class="tool-desc">驱动 OpenROAD <code>clock_tree_synthesis</code>。skew 不收敛即回 07 调 density 或回 06 调 freq。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">09</span>
+              <div class="ag-title">Signoff v2 Agent<small>auto_chip/agents/signoff_v2.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>routed DEF 上做 <b>parasitic extract + STA + DRC + LVS + Antenna + Density</b>；少量违例进入 ECO loop（回写 02 ChipTop Integration 折半 accel_freq）；系统性时序失败回 03 DSE 降规模。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">routed.def + .spef + lib</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">signoff bundle<br>(STA/DRC/LVS rpt)</div></div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_magic_drc(gds, tech) · run_netgen_lvs(gds, netlist)</div>
+                <div class="tool-desc">Magic DRC + Netgen LVS。LVS 287K cells matched 是 Phase 1 milestone。</div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_opensta_signoff(def, spef, sdc, lib)</div>
+                <div class="tool-desc">post-RC STA。返回 <b>WNS_signoff / TNS_signoff / violating_paths</b>。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">10</span>
+              <div class="ag-title">Packaging Agent（后置）<small>auto_chip/agents/packaging.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>把 signoff 后的 GDS 包装成可投片的 deliverable — Caravel <code>user_proj_wrapper</code> 嵌入、Efabless precheck 8 项（GPIO/IO_count/license/manifest…）、生成 tarball 与 metadata；若 02a 选了 advanced package，这里写出 bump map + redistribution layer 提示给 OSAT。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">signoff bundle + PkgSpec</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">user_proj_wrapper.gds<br>+ precheck.json</div></div>
+              </div>
+              <div class="tool-block">
+                <div class="tool-sig"><span class="ret">dict</span> = run_efabless_precheck(gds, manifest)</div>
+                <div class="tool-desc">8 项 gate 全过才能进 finalize。任意一项 fail 触发 manifest 修复或回 09 signoff。</div>
+              </div>
+            </div>
+          </details>
+
+          <details class="agent-card">
+            <summary>
+              <span class="ag-num">11</span>
+              <div class="ag-title">Finalize Agent<small>auto_chip/agents/finalize.py</small></div>
+              <span class="ag-tag auto">AUTO</span>
+            </summary>
+            <div class="ag-body">
+              <div class="ag-role">
+                <b>职责：</b>归档 — 把全 11 阶段的 JSON artifact、log、DEF/GDS/SPEF/STA 报告打包到 <code>runs/&lt;ts&gt;/</code>，写一份顶层 <code>summary.md</code>（含失败回溯历史、ECO 次数、最终 freq/area/power），通知 UI 提交 tape-out。
+              </div>
+              <div class="ag-io-row">
+                <div class="ag-io-box in"><div class="lab">INPUT</div><div class="val">所有阶段产物</div></div>
+                <div class="ag-io-box out"><div class="lab">OUTPUT</div><div class="val">tape-out tarball<br>+ summary.md</div></div>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <h3 style="margin:28px 0 8px;font-size:15px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;letter-spacing:1px;">HTML 旧图 ↔ POD 代码 · 8 处分歧</h3>
+        <table class="diff-table">
+          <thead>
+            <tr><th style="width:24%;">位置</th><th style="width:36%;">页面旧流程图</th><th style="width:40%;">pod 代码实际</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Agent 数</td><td>9 个固定 Agent</td><td><b>11 + 2 条件激活</b>（packaging_arch / dft）</td></tr>
+            <tr><td>架构后顺序</td><td>Arch → DSE → RTL → Integ</td><td>Arch → (PkgArch?) → <b>ChipTop Integration</b> → DSE → RTL</td></tr>
+            <tr><td>CTS 节点</td><td>合并在 PD 内</td><td>独立 state-machine 节点，独立回溯</td></tr>
+            <tr><td>封装 Agent</td><td>不显示</td><td><b>两个</b>：02a 前置选型 + 10 后置打包</td></tr>
+            <tr><td>Synthesis top</td><td>暗示 ChipTop</td><td><code>synth_top = "Mesh"</code>（开源流跑不动 30M cells）</td></tr>
+            <tr><td>Verification 强度</td><td>Gemmini workload 比对</td><td>Phase 1 仅 <b>100-cycle reset smoke</b>，workload 验证 Phase 3</td></tr>
+            <tr><td>Custom RTL v2</td><td>列为 Phase 3 唯一路径</td><td>v2 存在但 Phase 1-2 mainline 走 Chipyard fallback</td></tr>
+            <tr><td>Chipyard config</td><td>未提</td><td><code>_LEGACY_CONFIG_MAP</code> Bug #1：所有 systolic 维度同一 config（已记录待修）</td></tr>
+          </tbody>
+        </table>
+        <p class="code-anchor">auto_chip/orchestrator/phase3_graph.py · _build_phase3_transitions(flags) · /data/zhaojw/Chip/Auto-Chip/</p>
+      </section>
+
+      <h2>双视图：垂直 Agent + 水平基础设施</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">垂直 · Per-Stage Agent</div>
+          <p>每个 Agent 内部是 <strong>ReAct 风格</strong>的 think-act-observe 循环，带阶段特定的工具集。例如 PD Agent 持有 OpenROAD/Magic/Klayout 的工具包装器。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">水平 · 共享基础设施</div>
+          <ul style="margin:0;padding-left:18px;">
+            <li><strong>Orchestrator</strong>：状态机驱动 / 资源预算 / 失败回溯</li>
+            <li><strong>Artifact Store</strong>：spec / RTL / netlist / DEF / GDS / 报告</li>
+            <li><strong>Tool Wrappers</strong>：统一 API 包装 Yosys / OpenROAD / …</li>
+            <li><strong>Backbone Adapters</strong>：Gemmini / Allo / Calyx 统一接口</li>
+            <li><strong>Knowledge Base</strong>：PDK / 算子库 / 历史失败</li>
+            <li><strong>LLM Client</strong>：Claude / GPT，统一 tool use</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>设计原则（6 条）</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">1 · 状态机显式，非涌现</h3>
+          <p style="margin:0;">不依赖 master LLM 临场决定下一步，状态转移在代码里固定。可调试、可预测。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">2 · 无状态 Agent + 有状态编排器</h3>
+          <p style="margin:0;">Agent 读 artifact、产出新 artifact。所有状态由 Orchestrator + Artifact Store 持有。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">3 · Artifact-based 上下文</h3>
+          <p style="margin:0;">LLM 上下文只放摘要 + 引用 ID，不放完整 artifact，避免上下文爆炸。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">4 · 失败是一等转移</h3>
+          <p style="margin:0;">每阶段返回 PASS / PARTIAL / FAIL / NEEDS_USER_INPUT，state machine 显式处理回退路径。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">5 · 资源预算</h3>
+          <p style="margin:0;">每个 Agent 有 LLM 调用数、wall time、工具运行数的硬上限。超出则升级到用户，不无限循环。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">6 · 关键节点 Critic 复查</h3>
+          <p style="margin:0;">RTL、SoC 顶层、签核结果由 Critic Agent 复审后才能传递下游。</p>
+        </div>
+      </div>
+
+      <h2>三层 SoC 分解</h2>
+      <p>完整 SoC 对任何单 LLM 都太大。AutoIC 把 SoC 拆为三层，每层用不同的 Agent 策略：</p>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag green">Layer 1</span> 固定地基（Agent 做集成）</h3>
+        <p style="margin:6px 0;">RISC-V 控制核（Rocket / CVA6）、AXI/TileLink 总线、内存控制器、外设。Agent 选 IP 并生成集成胶水代码。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag purple">Layer 2</span> 参数化加速器 backbone（Agent 选 + DSE）</h3>
+        <p style="margin:6px 0;">Gemmini（dense GEMM/Conv）、Allo（MLIR 嵌入式 DSL）、Calyx+CIRCT（attention/稀疏）。Agent 分析负载、选 backbone、参数搜索。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">Layer 3</span> 自定义 RTL（Agent 生成）</h3>
+        <p style="margin:6px 0;">backbone 不支持的算子、量化、胶水逻辑。Agent 写 Verilog/Chisel，与 PyTorch 参考对拍。</p>
+      </div>
+
+      <p style="color:var(--text-faint);margin-top:12px;">
+        <strong>分层的好处：</strong>失败模式按层有界。集成 bug（L1）易定位；DSE 失败（L2）换参数重跑；RTL bug（L3）被 per-module 验证拦截。
+      </p>
+
+      <h2>两阶段用户交互模型</h2>
+      <div class="card">
+        <p><strong>Phase A · 交互式</strong>（仅 UI Agent 与用户对话）<br>
+        <span style="color:var(--text-faint);">多轮对话 → 提取需求 → 产出 <code>spec.json</code>。这是用户与流水线之间的契约。</span></p>
+        <p style="margin-top:14px;"><strong>Phase B · 自主式</strong>（8 个后端 Agent 全自动跑，用户仅观察）<br>
+        <span style="color:var(--text-faint);">进度更新单向上报。除少数无法自主解决的边界情况外，不再与用户多轮对话。最终交付 GDSII。</span></p>
+      </div>
+
+      <h2>工具链选型（2026 候选生产栈）</h2>
+      <dl class="kv-list">
+        <dt>状态机</dt><dd>LangGraph 1.0（2025-10 GA）</dd>
+        <dt>类型化 Agent</dt><dd>Pydantic AI v1（2026-05）</dd>
+        <dt>持久执行</dt><dd>Temporal.io（2026-03 GA）</dd>
+        <dt>可观测</dt><dd>LangSmith + Langfuse</dd>
+        <dt>EDA 集成</dt><dd>MCP4EDA + SiliconCompiler v0.37.5</dd>
+        <dt>EDA log Q&A</dt><dd>OpenROAD-Assistant（Llama3-8B + RAFT）</dd>
+        <dt>综合</dt><dd>Yosys v0.50（UHDM 成熟）</dd>
+        <dt>物理设计</dt><dd>OpenROAD v2.0 / LibreLane 3.0</dd>
+        <dt>仿真</dt><dd>Verilator v5.049</dd>
+        <dt>DSE 分析模型</dt><dd>SCALE-Sim v3、Timeloop+Accelergy+Sparseloop、MAESTRO</dd>
+        <dt>PDK</dt><dd>Sky130A（开源，volare bdc9412b）</dd>
+      </dl>
+
+      <div class="page-nav">
+        <a href="02-background.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">02 · 背景与问题</span>
+        </a>
+        <a href="04-engineering.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">04 · 工程实现</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

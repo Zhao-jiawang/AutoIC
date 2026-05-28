@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 工程实现</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item active" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">04 / 工程实现</div>
+        <h1>项目在做什么、要交付什么</h1>
+        <p class="lead">从工具链验证（Phase 0）到端到端 MVP（Phase 1）再到多 backbone + 流片级签核（Phase 2）。</p>
+      </div>
+
+      <h2>项目要造一颗怎样的芯片</h2>
+      <p>AutoIC 的目标产物不是某一颗具体的芯片，而是 <strong>一套能自动生产 AI 加速器 SoC GDSII 的 Agent 系统</strong>。但为了让系统能跑通，我们锁定了一颗 <strong>参考 SoC</strong> 作为第一性目标 — 验证整条流水线在真实工艺、真实 EDA 工具上能 end-to-end 跑通。</p>
+
+      <div class="card accent">
+        <div class="card-title">参考 SoC v1 规格</div>
+        <table style="margin:6px 0;">
+          <tbody>
+            <tr><td style="width:32%;color:var(--text-faint);">芯片类型</td><td>边缘 AI 推理加速器 SoC</td></tr>
+            <tr><td style="color:var(--text-faint);">CPU 控制核</td><td>Rocket-Small（RISC-V 64-bit，5 级流水线）</td></tr>
+            <tr><td style="color:var(--text-faint);">加速器</td><td>Gemmini systolic array（dense GEMM/Conv，Mesh 4×4，INT8 weight-stationary）</td></tr>
+            <tr><td style="color:var(--text-faint);">片上存储</td><td>L1 I/D Cache（per-core）+ L2 Inclusive Cache 4 MB（8-bank × 512 KB × 8 ways）</td></tr>
+            <tr><td style="color:var(--text-faint);">加速器本地存储</td><td>Gemmini Scratchpad 256 KB + Accumulator 64 KB</td></tr>
+            <tr><td style="color:var(--text-faint);">总线 / IO</td><td>TileLink 内部 + AXI 外部，Caravel wrapper 38 pin（JTAG/UART/SPI/GPIO）</td></tr>
+            <tr><td style="color:var(--text-faint);">PDK / 工艺</td><td>Sky130A（130nm 开源 PDK，volare bdc9412b）</td></tr>
+            <tr><td style="color:var(--text-faint);">目标频率</td><td>Caravel domain 66 MHz / Rocket domain 33 MHz / SPI 16.5 MHz</td></tr>
+            <tr><td style="color:var(--text-faint);">参考负载</td><td>ResNet-18 INT8 推理（20 层 CNN）</td></tr>
+            <tr><td style="color:var(--text-faint);">面积预算</td><td>Caravel 用户域 10.85 mm²（Mesh 4×4 适配）</td></tr>
+            <tr><td style="color:var(--text-faint);">目标性能</td><td>~100 fps ResNet-18 推理 / ~1 W 功耗</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>项目最终要实现的效果</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">交付物 1</div>
+          <h3 style="margin:8px 0;">DRC/LVS-clean GDSII</h3>
+          <p style="margin:0;">真实可流片的版图文件，能直接提交给 Efabless / sky130-MPW 通过 precheck。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">交付物 2</div>
+          <h3 style="margin:8px 0;">完整 Agent 系统</h3>
+          <p style="margin:0;">9 个 Agent + Orchestrator + Tool Wrapper + Backbone Adapter 的可复用框架，开源。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">交付物 3</div>
+          <h3 style="margin:8px 0;">规范化文档 + Benchmark</h3>
+          <p style="margin:0;">设计文档 v0.5 + Phase 1/2 实施文档 + 工作负载库 + 回归测试套件。</p>
+        </div>
+      </div>
+
+      <div class="card purple">
+        <div class="card-title">v1 量化成功标准</div>
+        <ul style="margin:0;">
+          <li><strong>端到端 wall time &lt; 24 小时</strong>（从 NL 输入到 GDSII 输出，单一 pod，无人工干预）</li>
+          <li><strong>LLM 调用成本 &lt; $50 / 设计</strong>（Claude Opus 4.x 或同级模型）</li>
+          <li><strong>DRC 0 violations</strong>（KLayout + Magic 双校验）</li>
+          <li><strong>LVS 0 mismatched cells</strong>（Netgen + 自研 sky130_lvs.py）</li>
+          <li><strong>MCMM STA 全 corner clean</strong>（TT/0.025C + SS/100C + FF/-40C）</li>
+          <li><strong>Caravel/Caravan wrapper + Efabless precheck 8/8 clean</strong></li>
+          <li><strong>功能验证</strong>：Verilator + Gemmini workload + Rocket boot 通过</li>
+        </ul>
+      </div>
+
+      <h2>三个工程 Phase</h2>
+
+      <div class="card accent">
+        <span class="tag green">Phase 0 · 已完成</span>
+        <h3 style="margin:10px 0;">工具链验证 + 设计基线（2026-04 → 2026-05-07，4–5 周）</h3>
+        <p><strong>这阶段在做什么</strong>：在动手写任何 Agent 代码之前，先用经验验证所有关键假设 — 开源 EDA 链能不能在 Sky130 上端到端跑通？Chipyard 能不能生成 Gemmini RTL？关键 LLM 框架（LangGraph / Pydantic AI / Temporal）是否成熟？</p>
+        <p><strong>为什么先做这个</strong>：芯片设计流水线脆弱，每个工具都有版本陷阱。如果工具链本身不可靠，写再多 Agent 代码也是空中楼阁。Phase 0 是用经验证据 de-risk 整个项目。</p>
+        <p><strong>关键产出：</strong></p>
+        <ul>
+          <li><strong>13 个 EDA 工具 lock 验证</strong>：Yosys 0.64+68、OpenROAD 2.0-12381、OpenSTA 2.5.0、Verilator 5.047、Iverilog、Magic 8.3.637、KLayout 0.30.8 Python API、Netgen、firtool 1.75.0 等</li>
+          <li><strong>端到端 Yosys→OpenROAD 验证</strong>（8-bit ALU，74 sky130 cells，479 µm² 面积，2% 利用率）</li>
+          <li><strong>Sky130A 全 PDK 安装</strong>（1.2 GB，volare bdc9412b commit）</li>
+          <li><strong>Chipyard + Gemmini bring-up</strong>（sbt 1.8.2 + JDK 20 + firtool 1.75.0；81 MB FIRRTL → 603 SV/V 文件 209K 行，116s 生成）</li>
+          <li><strong>AES + GCD + Ibex 全流程 RTL→GDSII 验证</strong>（Ibex：6 MB GDS，~60 MHz，19818 cells）</li>
+          <li><strong>Harness 栈验证</strong>：LangGraph 0.2.45（9-state demo PASS）+ Pydantic AI 1.91.0 + Temporal 1.27.0</li>
+          <li><strong>DSE 工具评估</strong>：SCALE-Sim SOFT-PASS / MAESTRO / Timeloop（C6 Sky130 校准：3,006 µm²/PE）</li>
+          <li><strong>Chiplet 生态调研</strong>：LLMCompass / 3D-CIMlet / ChipletPart / CHIPS Alliance AIB</li>
+        </ul>
+        <p><strong>Phase 0 的意义</strong>：证明了 v1 目标在技术上可达 — 开源 EDA 在 Sky130 SoC 规模可用、Chipyard+Gemmini 是合理的 Layer 2 选择、LLM Harness 栈成熟。</p>
+      </div>
+
+      <div class="card accent">
+        <span class="tag green">Phase 1 · 已完成</span>
+        <h3 style="margin:10px 0;">单 backbone 端到端 MVP（月 1–4，2026-05-08 完成 M0–M4）</h3>
+        <p><strong>这阶段在做什么</strong>：把 9 个 Agent 都先实现一个 minimal 版本，跑通"NL → GDSII"的完整链路。先不追求 backbone 多样性、不追求极致 PPA，先证明 <strong>整条流水线能闭合</strong>。</p>
+        <p><strong>锁定维度</strong>（减少变量，验证骨架）：</p>
+        <ul>
+          <li>Backbone：Gemmini（不做多 backbone 选择）</li>
+          <li>CPU：Rocket-Small</li>
+          <li>PDK：Sky130HD（Sky130A 的子集）</li>
+          <li>负载：ResNet-18 INT8 weight-stationary</li>
+          <li>变量：仅 Architecture Agent 在 systolic_size ∈ {8, 16, 32} 中选择</li>
+        </ul>
+        <p><strong>9 个 Agent 实现状态</strong>：</p>
+        <table>
+          <thead><tr><th>Agent</th><th>实现方式</th><th>关键工具</th></tr></thead>
+          <tbody>
+            <tr><td>UI Agent</td><td>Click CLI（Phase 1 简化）</td><td>auto-chip run --spec</td></tr>
+            <tr><td>Architecture</td><td>Pydantic AI Agent + 4 tools</td><td>workload_dims / estimate_cycles / estimate_area / pdk_constraints</td></tr>
+            <tr><td>RTL</td><td>Chipyard 包装器（非 LLM）</td><td>sbt + firtool 1.75 + sv2v</td></tr>
+            <tr><td>DSE</td><td>SCALE-Sim + 可选 MAESTRO</td><td>scalesim.py / maestro.py</td></tr>
+            <tr><td>Synthesis</td><td>Yosys + 面积 gate（&gt;5mm² 回 DSE）</td><td>yosys.py + SDC template</td></tr>
+            <tr><td>PD</td><td>OpenROAD + ORFS + compat_shim</td><td>orfs.py + 5 处 patch</td></tr>
+            <tr><td>Verification</td><td>Verilator elaboration + 100-cycle smoke</td><td>verilator.py</td></tr>
+            <tr><td>Signoff</td><td>自研 KLayout DRC + Netgen LVS</td><td>sky130_drc.py + sky130_lvs.py</td></tr>
+            <tr><td>Orchestrator</td><td>LangGraph state machine + SQLite checkpointer</td><td>retry policy: max 3/stage, 5 total</td></tr>
+          </tbody>
+        </table>
+        <p><strong>关键结果（验证流水线闭合）：</strong></p>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat"><div class="stat-value">147/147</div><div class="stat-label">单元测试通过 M0–M4</div></div>
+          <div class="stat"><div class="stat-value">0</div><div class="stat-label">DRC 违例（21.45M shapes）</div></div>
+          <div class="stat"><div class="stat-value">287K</div><div class="stat-label">LVS cell 全匹配</div></div>
+        </div>
+        <p style="margin-top:12px;"><strong>Phase 1.5 签核增强</strong>（commit d2c9e97）：自研 <code>scripts/sky130_drc.py</code> + <code>scripts/sky130_lvs.py</code>，用 pip 装的 klayout pya（0.29.12），权威解析 <code>sky130_fd_sc_hd.tlef</code> 工艺规则。覆盖 poly + li1 + met1-5 + licon1 + mcon + via/via2/via3/via4 全层。</p>
+        <p><strong>Phase 1 的意义</strong>：证明了 9-Agent harness 可以端到端走完。剩下的工作是把"demo 级"升级到"流片级"（Phase 2）。</p>
+      </div>
+
+      <div class="card purple">
+        <span class="tag amber">Phase 2 · 进行中（N+30）</span>
+        <h3 style="margin:10px 0;">多 backbone + DSE 闭环 + 流片级签核（月 4–9，进行中）</h3>
+        <p><strong>这阶段在做什么</strong>：把 Phase 1 的 demo 级输出升级到 silicon-grade 输出。Phase 1 用单 corner STA、平铺 PD、placeholder LEF 等捷径让流水线先通；Phase 2 把每一个捷径换成真实工程。</p>
+        <p><strong>三件事并行：</strong></p>
+        <ol>
+          <li><strong>多 backbone 选择</strong>：Architecture Agent 不再只用 Gemmini，加入 Allo（Cornell PLDI'24，MLIR 嵌入式 DSL）和可选 Calyx+CIRCT（attention/稀疏），根据 workload 自动选择。</li>
+          <li><strong>DSE 闭环</strong>：综合反馈（实际面积、cell 数）回送 Architecture Agent，自动收缩或扩展规模。失败的 PD 触发 DSE 重新搜索。</li>
+          <li><strong>流片级签核</strong>：从单 corner STA 升级到 MCMM（TT/SS/FF × P/V/T）。从 Magic-only DRC 升级到 KLayout + Magic 双验证。LVS 用 Netgen 跑 transistor-level，不是只对比 cell 实例。新增 Caravel/Caravan packaging + Efabless precheck。</li>
+        </ol>
+        <p><strong>新增 4 个 Agent + 工具</strong>：</p>
+        <ul>
+          <li><strong>ChipTopIntegrationAgent</strong>：Caravel 38 pin assignment + 3 时钟域 SDC + SRAM 目录选择 + 面积估算</li>
+          <li><strong>CTSAgent</strong>：H-tree 时钟综合 + clock skew 优化</li>
+          <li><strong>PackagingAgent</strong>：Caravel/Caravan wrapper 生成 + Efabless precheck（8 项检查）</li>
+          <li><strong>SignoffAgentV2</strong>：拆分为并行子检查（DRC / LVS / STA × 3 corner / antenna / IR / EM）+ ECO loop 自动闭环</li>
+        </ul>
+        <p><strong>PD 驱动切换</strong>：从 raw ORFS 切到 <strong>LibreLane 3.0.3</strong>，更现代的多 corner STA + ECO 集成。需 5 处 librelane↔OpenROAD 永久 patch。</p>
+        <p><strong>17 份 spec 文档</strong>（<code>docs/phase2/</code>）：覆盖 Orchestrator / Data Contracts / 每个 Agent 详细规格 / Efabless shuttle / LibreLane Integration。</p>
+        <p><strong>当前状态（N+30 live）</strong>：已经从 N+0 迭代到 N+30，期间经历了三次架构转折 — 平铺 PD（N+6 死锁）→ 分层 PD Path D（N+8b）→ Scratchpad 拆分 Plan C（N+8d）→ ChipTop 顶层集成（N+8e → N+30）。当前 10 个 leaf GDS+LEF 全齐，顶层综合中，预期出 ChipTop GDS。</p>
+        <p><strong>下一步：Production Restore</strong>。N+30 出 GDS 后，逐项修复 14 项 tape-out 妥协（详见<a href="05-progress.html">当前进展</a>页）。</p>
+      </div>
+
+      <div class="card">
+        <span class="tag cyan">Phase 3 · 规划中</span>
+        <h3 style="margin:10px 0;">11-Agent 量产化扩展（4 个子阶段，月 9–18）</h3>
+        <p><strong>这阶段要做什么</strong>：把 Phase 1–2 的 9-agent 框架扩展到 <strong>11-agent</strong>（按 spec 自适应激活 03 Packaging Architecture + 09 DFT），引入商业 EDA + chiplet 路径，覆盖 MCU → 高端 AI 加速器全光谱。分为 4 个子阶段顺序推进：</p>
+
+        <p style="margin-top:14px;"><strong>📦 子阶段 3a · Foundation（月 9–12）</strong></p>
+        <ul>
+          <li><strong>03 Packaging Architecture Agent 落地</strong>：package_selector（QFN/BGA/FCBGA/CoWoS/EMIB 候选）+ bump_pattern_gen + 寄生提取（Q3D 商业、EMX 开源、OpenPDN 开源）+ thermal envelope</li>
+          <li><strong>09 DFT Agent 落地</strong>：Scan Chain + MBIST + JTAG TAP + ATPG（Fault 开源 v1.0，2026-02）；目标 stuck-at coverage ≥ 98%</li>
+          <li><strong>5 必问字段 + 2 可选字段</strong>显式追问机制（tapeout_target / expected_volume / target_market / area_budget_mm² / topology + package_type / safety_class）</li>
+          <li><strong>Phase 2 启动前 spec 确认 gate</strong>（用户拍板才进 Phase 2，状态机拓扑锁定）</li>
+          <li><strong>UI Agent 全功能</strong>：4 模式（spec / progress / escalation / report）+ 6 级用户分层估计器</li>
+          <li><strong>Custom RTL Agent 真正落地</strong>：LLM 生成 Verilog/Chisel + Critic 复查 + op_template_db 模板库</li>
+        </ul>
+
+        <p style="margin-top:14px;"><strong>🔬 子阶段 3b · Refinement & Evaluation（月 12–14）</strong></p>
+        <ul>
+          <li>DFT：WIOWIZ（学术）vs Tessent ATPG（Mentor 商业）对比评估</li>
+          <li>Tessent license 谈判（Mentor 学术 partnership）</li>
+          <li>Packaging：多 package DSE（FCBGA vs CoWoS vs EMIB 成本/热/性能权衡）</li>
+          <li>chip+package 联合 STA 验证</li>
+          <li>safety_class 路径：automotive/medical/aerospace 设计达 ≥99.5% fault coverage</li>
+        </ul>
+
+        <p style="margin-top:14px;"><strong>🏭 子阶段 3c · Commercial EDA Integration（月 14–16）</strong></p>
+        <ul>
+          <li>商业 EDA 全栈集成：Synopsys DC（综合签核）+ Cadence Innovus（PD 签核）+ Synopsys PrimeTime（STA 签核）+ Mentor Calibre（DRC/LVS 签核）+ Mentor Tessent ATPG（完整 DFT 套件）</li>
+          <li>高级 packaging 选项：silicon interposer（TSMC CoWoS-S）+ HBM2E/HBM3 集成</li>
+          <li>ECO loop 自动闭环（≤ 5 轮，超出 escalation）</li>
+          <li>Beta：2–3 个内部用户在真实量产级任务上试跑</li>
+        </ul>
+
+        <p style="margin-top:14px;"><strong>🧩 子阶段 3d · Chiplet Integration（月 16–18）</strong></p>
+        <ul>
+          <li>新增 <strong>Chiplet Integration Agent</strong>（在 DSE 之后，当 <code>topology=chiplet</code> 时激活）：D2D 互连选型（UCIe / BoW 2.0 / AIB / custom）+ chiplet 分区 + 工艺节点混合</li>
+          <li>开源 chiplet 工具集成：ChipletPart / RapidChiplet / 3D-CIMlet / LLMCompass / CATCH / Zero ASIC UCIe (GF12LP 硅证)</li>
+          <li>多 die 签核：top-level STA across D2D、package IR drop、EM、thermal、chiplet-specific scan/MBIST 协调</li>
+          <li>真实流片：1 个内部用户 Sky130 OpenMPW 或商业 MPW（chiplet 设计若就绪）</li>
+        </ul>
+
+        <p style="margin-top:14px;"><strong>Phase 3 的意义</strong>：把 AutoIC 从"研究 demo"升级为"量产可用的全光谱设计系统"。完成后 AutoIC 支持：MCU 量产（9+DFT=10 agent）/ 边缘 AI 研究（9 agent）/ 中端量产（10-11 agent）/ 高端 AI 加速器 chiplet（11 agent 全开 + Chiplet Integration Agent）。</p>
+      </div>
+
+      <div class="card">
+        <span class="tag amber">Phase 4 · 可选 · 真实流片</span>
+        <h3 style="margin:10px 0;">MPW 回片 + 硅级验证（月 18–30）</h3>
+        <p><strong>这阶段要做什么</strong>：把 AutoIC 系统输出的 GDSII 真实送 Foundry 流片，回片后做功能 + PPA 实测，闭合"NL → 真实硅"全链路。</p>
+        <p><strong>流程：</strong></p>
+        <ol>
+          <li><strong>选定流片设计</strong>：从 Phase 3 beta 用户中挑 1–2 个有产业价值或研究价值的设计</li>
+          <li><strong>选定 MPW shuttle</strong>：Sky130 OpenMPW（如果届时仍开放）或商业 Sky130/IHP-130 MPW（Caravel/Caravan，~$10-12K/设计）</li>
+          <li><strong>跑完整 AutoIC 流水线</strong>：从 NL spec → GDSII，加上 Caravel wrapper、Efabless precheck 8/8、tape-out tarball</li>
+          <li><strong>提交 Foundry</strong>：MPW 队列 + waferrun 时间</li>
+          <li><strong>等待回片</strong>：3–6 个月</li>
+          <li><strong>回片测试</strong>：
+            <ul>
+              <li>功能验证：在测试板上跑 ResNet-18 推理，对比 PyTorch 黄金参考</li>
+              <li>PPA 实测：功耗（Source Measure Unit）、性能（实际 fps）、面积（die photo）</li>
+              <li>对照仿真预测（DSE 阶段的 SCALE-Sim / MAESTRO 估算）评估模型精度</li>
+            </ul>
+          </li>
+          <li><strong>发表</strong>：LLM 驱动的端到端 AI 加速器 SoC 流片论文，含真实硅功能 + PPA 验证数据</li>
+        </ol>
+        <p><strong>为什么是"可选"</strong>：流片成本和周期都不低（~$10K + 6 个月），且对 AutoIC 系统本身的能力验证不是必需 — Phase 3 的 GDSII clean + Efabless precheck 已经证明可流片性。Phase 4 是把"可流片"升级为"真实硅"，更多是工业影响力和论文贡献，而非技术能力扩展。</p>
+        <p><strong>Phase 4 的意义</strong>：完成后，AutoIC 在<strong>"LLM 驱动 + AI 加速器 SoC + 真实硅证据"三重维度交集</strong>上拥有公开材料 — QiMeng 已证明 LLM 驱动 RISC-V CPU 可流片，但 AI 加速器 SoC 这条赛道尚未见同等公开成果。这是与现有工作（包括 QiMeng RISC-V CPU、Verkor Design Conductor、ChipAgents）拉开身位的直接证据。</p>
+      </div>
+
+      <h2>目标 SoC：基于 Chipyard 的 AI 加速器</h2>
+      <p>AutoIC 的目标 SoC 由 <strong>Berkeley Chipyard</strong> 框架组装，主要组件：</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">CPU 子系统</div>
+          <p>Rocket-Small RISC-V 控制核 + L1 I/D Cache + L2 Inclusive Cache（生产版 4MB / 8-bank，当前验证用 64KB shrunk 版）。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">加速器子系统</div>
+          <p>Gemmini systolic array（dense GEMM/Conv）+ 私有 Scratchpad + Accumulator。Mesh 2×2（验证）→ Mesh 4×4（Caravel 目标）。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">总线 / 内存</div>
+          <p>TileLink 总线 + 外部内存控制器接口。Layer 1 由 Architecture Agent 自动集成。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">外设 / IO</div>
+          <p>Caravel wrapper 提供 38 pin（含 JTAG、UART、SPI、GPIO 等）+ IO ring。</p>
+        </div>
+      </div>
+
+      <h2>PDK：Sky130</h2>
+      <div class="card">
+        <p><strong>Sky130A</strong> 是 SkyWater 130nm 开源 PDK，由 Google 与 Efabless 维护。AutoIC 选择 Sky130 的原因：</p>
+        <ul style="margin:0;">
+          <li>完全开源（Apache 2.0），无 NDA</li>
+          <li>OpenMPW 在过去 5 年支撑过百余次开源流片</li>
+          <li>所有 EDA 工具（Yosys / OpenROAD / Magic / Netgen / KLayout）成熟支持</li>
+          <li>SRAM 宏单元库（sky130_sram_macros）开源，可直接综合</li>
+          <li>未来可平移到 IHP-130（130nm）甚至 GF12LP（12nm）</li>
+        </ul>
+      </div>
+
+      <h2>关键工程突破</h2>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">突破 1</span> 分层 PD（Path D）</h3>
+        <p style="margin:6px 0;">早期平铺 PD 把 159 个 SRAM 全放顶层 → DPL-0036 legalization 不收敛 → 22h 跑死在 GPL overflow 0.34。
+        <strong>解决</strong>：每个 <code>_ext</code> 模块作为 hard-macro leaf 独立 PD，顶层只放 ~19 个 leaf，复杂度量级下降。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">突破 2</span> Scratchpad 拆分（Plan C）</h3>
+        <p style="margin:6px 0;">Scratchpad 是 12×11 mm、80+ SRAM 的怪兽，单独 PD 也极慢。
+        <strong>解决</strong>：拆 6 个 sub-leaf（cc_dir / cc_banks / dcache / icache / mem / mem_0_1），每个单独硬化，Scratchpad 顶层只剩 6 个 hard macro。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">突破 3</span> OpenROAD <code>write_abstract_lef</code> 替代 Magic</h3>
+        <p style="margin:6px 0;">Magic 生成大 macro 的 abstract LEF 3.5 小时不收敛。
+        <strong>解决</strong>：改用 OpenROAD <code>write_abstract_lef</code>，30 秒完成。已成为大 macro 通用方案。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">突破 4</span> Yosys 防优化 trick</h3>
+        <p style="margin:6px 0;">将 Scratchpad 黑盒化时，<code>(* keep *)</code> 不够 — Yosys 仍会把 dangling-output 的 instance 消掉。
+        <strong>解决</strong>：blackbox 改成"显式 <code>assign output = 0</code>"的真模块，让 Yosys 认为 output 被驱动，保留 instance。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;"><span class="tag cyan">突破 5</span> librelane ↔ OpenROAD API patch</h3>
+        <p style="margin:6px 0;">5 处永久 patch（<code>global_connect</code> / <code>est::</code> / <code>set_wire_rc</code> / cts / drc.py），解决 librelane 3.0.3 与 OpenROAD 26Q2 之间的 API 偏差，新 pod 部署必读。</p>
+      </div>
+
+      <h2>验证质量</h2>
+      <p>Phase 1 已经达到的签核质量基线（非 demo 级别）：</p>
+      <table>
+        <thead><tr><th>检查</th><th>规模</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>DRC（Magic / KLayout）</td><td>21.45M polygon shapes（poly / li1 / met1–5 / licon1 / mcon / via / via2 / via3 / via4）</td><td><span class="tag green">0 violations</span></td></tr>
+          <tr><td>LVS（cell-instance level）</td><td>86 logic cell types，<strong>287,181 vs 287,181 cells matched</strong></td><td><span class="tag green">0 mismatched</span></td></tr>
+          <tr><td>STA（单 corner）</td><td>TT/0.025C，Phase 2 升级为 MCMM（TT/SS/FF × P/V/T 矩阵）</td><td><span class="tag green">clean</span></td></tr>
+          <tr><td>功能验证</td><td>Verilator 100-cycle smoke + Gemmini workload（Phase 2 扩展）</td><td><span class="tag green">PASS</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="page-nav">
+        <a href="03-tech.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">03 · 技术路线</span>
+        </a>
+        <a href="05-progress.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">05 · 当前进展</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

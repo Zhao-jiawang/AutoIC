@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 团队与资源</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item active" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.5 · 2026-05</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">08 / 团队与资源</div>
+        <h1>代码、文档、Pod 环境</h1>
+        <p class="lead">项目的物理位置、关键文档入口、工具链版本一览。</p>
+      </div>
+
+      <h2>代码仓库</h2>
+      <dl class="kv-list">
+        <dt>主仓库（Pod）</dt><dd><code>/data/zhaojw/Chip/Auto-Chip/</code></dd>
+        <dt>当前 HEAD</dt><dd>Phase 1：<code>phase1-done</code>（commit <code>d2c9e97</code>）/ Phase 2：N+30 live</dd>
+        <dt>规模</dt><dd>~17 docs Phase 2 spec + 15 docs Phase 1 spec + 12 docs design v0.5</dd>
+        <dt>License</dt><dd>Apache 2.0（计划）</dd>
+      </dl>
+
+      <h2>文档入口</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">设计文档（v0.5）</div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-faint);">docs/design/</p>
+          <ul style="margin:0;">
+            <li>00 · Overview · Vision + Problem + Approach</li>
+            <li>01 · Architecture · 9-Agent 状态机</li>
+            <li>02 · User Interaction · 6 级用户分层</li>
+            <li>03 · Agents · UI + 8 后端 Agent 规格</li>
+            <li>04 · Orchestrator · LangGraph 状态机（含 decide_optional_agents）</li>
+            <li>05 · Infrastructure</li>
+            <li>06 · Roadmap（Phase 3 含 3a/3b/3c/3d 子阶段）</li>
+            <li>07 · Data Contracts · Pydantic（含 ActivationFlags / PackageSpec / DFTReport）</li>
+            <li>08 · Worked Example（含 MCU 量产 + 高端 AI chiplet 两条新路径）</li>
+            <li>09 · UI Rendering Examples（含 spec 确认 gate）</li>
+            <li>10 · Tool Candidates（含 DFT + Packaging 工具表）</li>
+            <li>11 · PDK Migration（含高端节点封装协同）</li>
+            <li><strong>12 · Phase 3 Extension</strong>（11-agent 扩展总览，2026-05-20 新增）</li>
+            <li><strong>03_agents/packaging_architecture_agent.md</strong>（Phase 3+ 新增）</li>
+            <li><strong>03_agents/dft_agent.md</strong>（Phase 3+ 新增）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Phase 1 实施文档</div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-faint);">docs/phase1/</p>
+          <ul style="margin:0;">
+            <li>README · 阅读顺序</li>
+            <li>00 · Overview</li>
+            <li>01 · Orchestrator</li>
+            <li>02 · Data Contracts</li>
+            <li>03–09 · 7 个 Agent 规格</li>
+            <li>10 · UI Agent</li>
+            <li>11 · Observability</li>
+            <li>12 · Milestones（M0–M4）</li>
+            <li>13 · Runbook</li>
+            <li>RETRO · 阶段回顾</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Phase 2 实施文档</div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-faint);">docs/phase2/</p>
+          <ul style="margin:0;">
+            <li>00–15 · 16 份核心 spec（含 CTS / Packaging / Efabless / LibreLane Integration）</li>
+            <li>CONTINUATION · N+1 → N+10 续航计划</li>
+            <li>LIVE_RUN_STATE · 实时 pod 状态</li>
+            <li>PHASE2_PRODUCTION_RESTORE_PLAN</li>
+            <li>STRICT_TAPEOUT_AUDIT · 14 项妥协清单</li>
+            <li>SESSION_*.md · 每次 session 的 EOS 快照</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">研究综述</div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-faint);">docs/research/related_work.md</p>
+          <p style="margin:0;">LLM-for-chip-design 工作六大类梳理：A · RTL 生成、B · 领域适配 LLM、C · EDA 工具 Agent、D · 端到端尝试、E · 基准评测、F · AI 加速器专项。</p>
+        </div>
+      </div>
+
+      <h2>Pod 环境信息</h2>
+      <dl class="kv-list">
+        <dt>Pod 命名空间</dt><dd>namespace <code>zhaojw</code>（具体 pod 名动态变化，重启后会变；通过 kubectl 实时查询）</dd>
+        <dt>kubeconfig</dt><dd><code>~/Desktop/kubeconfig</code></dd>
+        <dt>HTTP 代理</dt><dd><code>http_proxy=http://192.168.3.226:7890</code>（<code>source ~/.bashrc</code> 自动设置）</dd>
+        <dt>EDA 工具入口</dt><dd><code>source /data/zhaojw/Chip/Auto-Chip/setenv.sh</code></dd>
+        <dt>Sky130A PDK</dt><dd><code>.autochip/tools/pdk/sky130A/</code>（1.2 GB，volare bdc9412b）</dd>
+        <dt>Chipyard</dt><dd><code>/data/zhaojw/Chip/chipyard/</code></dd>
+        <dt>OpenROAD-flow-scripts</dt><dd><code>/data/zhaojw/Chip/OpenROAD-flow-scripts/</code></dd>
+      </dl>
+
+      <h2>工具链版本一览（pod lock）</h2>
+      <table>
+        <thead><tr><th>工具</th><th>版本</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>Yosys</td><td>0.64+68</td><td>综合</td></tr>
+          <tr><td>OpenROAD</td><td>2.0-12381 / 26Q2-892-g5cee43de60</td><td>物理设计</td></tr>
+          <tr><td>OpenSTA</td><td>2.5.0</td><td>时序分析</td></tr>
+          <tr><td>Verilator</td><td>5.047</td><td>仿真 / lint</td></tr>
+          <tr><td>Iverilog</td><td>14.0</td><td>仿真</td></tr>
+          <tr><td>Magic</td><td>8.3.637</td><td>DRC / GDS streamout</td></tr>
+          <tr><td>KLayout</td><td>0.30.8（Python pya 0.29.12）</td><td>DRC / LVS（自研脚本）</td></tr>
+          <tr><td>Netgen</td><td>1.5</td><td>LVS</td></tr>
+          <tr><td>sv2v</td><td>v0.0.13</td><td>SV → V 转译（yosys 兼容）</td></tr>
+          <tr><td>firtool</td><td>1.75.0</td><td>FIRRTL → Verilog</td></tr>
+          <tr><td>LibreLane</td><td>3.0.3</td><td>PD 编排</td></tr>
+          <tr><td>Chipyard sbt</td><td>1.8.2 / JDK 20</td><td>SoC 集成</td></tr>
+          <tr><td>Sky130 PDK</td><td>sky130A · volare bdc9412b</td><td>开源 PDK</td></tr>
+        </tbody>
+      </table>
+
+      <h2>关键脚本</h2>
+      <dl class="kv-list">
+        <dt>环境激活</dt><dd><code>source setenv.sh</code></dd>
+        <dt>Phase 2 综合 + PD pipeline</dt><dd><code>scripts/phase2_chiptop_preprocess_hardmacro.sh</code></dd>
+        <dt>自研 DRC</dt><dd><code>scripts/sky130_drc.py</code>（21.45M shapes，0 violations）</dd>
+        <dt>自研 LVS</dt><dd><code>scripts/sky130_lvs.py</code>（287K cells matched）</dd>
+        <dt>Pod 环境恢复</dt><dd><code>restore_env.sh</code>（pod 重启后工具链/libGL/pip/cron 缺失修复）</dd>
+      </dl>
+
+      <h2>项目里程碑标签（Git Tags）</h2>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-dim);">
+        v0.4.5 · v0.4.7 · v0.4.8 · v0.5.0 ·
+        phase1-m0 · phase1-m1 · phase1-m2 · phase1-m3 · phase1-m4 · phase1-synth-validated · phase1-done ·
+        phase2-m0 · … · phase2-m9 · phase2-infra-done ·
+        phase2-n2-synth-running · phase2-n5-hardmacro · phase2-sv2v-validated · phase2-chiptop-built-validated · phase2-pd-shrink-validated
+      </p>
+
+      <h2>联系</h2>
+      <div class="card">
+        <p style="margin:0;color:var(--text-dim);">
+        项目内部沟通通过既定渠道。技术细节查阅 <code>docs/design/</code>、<code>docs/phase1/</code>、<code>docs/phase2/</code> 三个目录；实时 pod 状态见 <code>docs/phase2/LIVE_RUN_STATE.md</code>。
+        </p>
+      </div>
+
+      <div class="page-nav">
+        <a href="07-comparison.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">07 · 同行对标</span>
+        </a>
+        <a href="index.html" class="right">
+          <span class="nav-dir">回到首页 ↻</span>
+          <span class="nav-title">01 · 项目概览</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

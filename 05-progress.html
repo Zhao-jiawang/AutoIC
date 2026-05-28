@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoIC · 当前进展</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text">
+        <div class="brand-name">AutoIC</div>
+        <div class="brand-sub">NL → GDSII</div>
+      </div>
+    </div>
+    <div class="nav-section">项目汇报</div>
+    <a class="nav-item" href="index.html"><span class="nav-num">01</span>项目概览</a>
+    <a class="nav-item" href="02-background.html"><span class="nav-num">02</span>背景与问题</a>
+    <a class="nav-item" href="03-tech.html"><span class="nav-num">03</span>技术路线</a>
+    <a class="nav-item" href="04-engineering.html"><span class="nav-num">04</span>工程实现</a>
+    <a class="nav-item active" href="05-progress.html"><span class="nav-num">05</span>当前进展</a>
+    <a class="nav-item" href="06-roadmap.html"><span class="nav-num">06</span>路线图</a>
+    <a class="nav-item" href="07-comparison.html"><span class="nav-num">07</span>同行对标</a>
+    <a class="nav-item" href="08-resources.html"><span class="nav-num">08</span>团队与资源</a>
+    <div class="sidebar-footer">v0.7 · 2026-05-26</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-header">
+        <div class="page-eyebrow">05 / 当前进展</div>
+        <h1>已完成 / 进行中 / 时间线</h1>
+        <p class="lead">截至 2026-05-26，Phase 0 + Phase 1 完成；Phase 2 在 N+15.3 retreat chain 中（ChipTop 2x2 真 PD 跑到 step 34/80 DPL）；Phase 3a 全完成 + 3b.1 全完成（11-agent 架构 + LangGraph orchestrator 真 e2e PASS）。</p>
+      </div>
+
+      <h2>整体状态</h2>
+      <table>
+        <thead><tr><th style="width:25%;">阶段</th><th style="width:20%;">状态</th><th>关键里程碑</th></tr></thead>
+        <tbody>
+          <tr><td>Phase 0 · 工具链 + 基线</td><td><span class="tag green">COMPLETE</span></td><td>13 EDA 工具 lock；AES/GCD/Ibex RTL→GDS；Chipyard+Gemmini bring-up</td></tr>
+          <tr><td>Phase 1 · 单 backbone MVP</td><td><span class="tag green">COMPLETE</span></td><td>9 stage Agent minimal pipeline；147 tests；DRC 0；LVS 287K matched</td></tr>
+          <tr><td>Phase 2 基础设施（M0–M9）</td><td><span class="tag green">COMPLETE</span></td><td>17 docs；LibreLane 集成；新增 ChipTopIntegration / CTS / Packaging Agent；Allo backbone</td></tr>
+          <tr><td>Phase 2 Live PD（hierarchical milestone）</td><td><span class="tag green">COMPLETE · 2026-05-21</span></td><td>10 leaves GDS（2.3GB）+ ChipTop CTS+GR DEF 全齐</td></tr>
+          <tr><td>Phase 2 N+15 retreat chain（ChipTop 2x2 routed GDS）</td><td><span class="tag amber">RUNNING · step 34/80 DPL</span></td><td>真 PD run · 16MHz retreat · 41k buffer · 4.8h DPL legalization 中</td></tr>
+          <tr><td>Phase 3a · 6 step Foundation</td><td><span class="tag green">COMPLETE · 2026-05-22</span></td><td>3 Pydantic contracts；PackagingArch + DFT skeletons；orchestrator graph；Fault + OpenPDN wrappers；52/52 tests</td></tr>
+          <tr><td>Phase 3b.1 · 6 task Refinement</td><td><span class="tag green">COMPLETE · 2026-05-22</span></td><td>Custom RTL v2（LLM + Critic）；co-STA contract；Multi-pkg DSE；89/89 tests；5 librelane patches</td></tr>
+          <tr><td>Phase 3 orchestrator real e2e</td><td><span class="tag green">PASS · 2026-05-26</span></td><td>pydantic_ai 离线安装；真 <code>_route_after_signoff_v2</code> 6 跳 retreat 验证通</td></tr>
+        </tbody>
+      </table>
+
+      <h2>关键时间线（2026-05）</h2>
+      <div class="timeline">
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-07</div>
+          <div class="timeline-title">Phase 0 完成（v0.4.8）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">9/9 EDA smoke tests、Gemmini Verilog 生成、AES/GCD/Ibex RTL→GDSII 全跑通。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-08</div>
+          <div class="timeline-title">Phase 1 M0–M4 完成（147 tests）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">Architecture / RTL / DSE / Synthesis / PD / Verification / Signoff 7 Agent 全部实现。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-11</div>
+          <div class="timeline-title">Phase 1.5 签核增强（commit d2c9e97）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">自研 sky130_drc.py + sky130_lvs.py；DRC 0 / 21.45M shapes；LVS 287K cells matched。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-11</div>
+          <div class="timeline-title">Phase 2 spec 提交（commit 521f097）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">17 设计文档，9 个 milestones（M0–M9），DoD：sky130-MPW precheck-clean tarball。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-12</div>
+          <div class="timeline-title">Phase 2 基础设施完成（M0–M9）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">ChipTopIntegration / CTS / Packaging / LibreLane runner / Allo backbone / DSE reconciler / ECO router 全部实现。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-12 → 05-14</div>
+          <div class="timeline-title">N+2 → N+6：硬宏 SRAM 路径演进</div>
+          <p style="margin:4px 0;color:var(--text-dim);">synflops → placeholder LEF → real sky130_sram_macros。85 hard-macro 平铺 PD 在 GPL overflow 0.34 死锁 22h。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-15 → 05-16</div>
+          <div class="timeline-title">N+7 / N+8b：架构转折 — 分层 PD（Path D）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">放弃 159-macro 顶层；每个 <code>_ext</code> leaf 独立 PD，顶层只剩 19 个 leaf。复杂度量级下降。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-17 → 05-18</div>
+          <div class="timeline-title">N+8d Plan C：Scratchpad 拆分</div>
+          <p style="margin:4px 0;color:var(--text-dim);">Scratchpad 拆 6 个 sub-leaf；OpenROAD <code>write_abstract_lef</code> 替代 Magic（3.5h→30s）。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-18</div>
+          <div class="timeline-title">项目改名 Autochip → AutoIC</div>
+          <p style="margin:4px 0;color:var(--text-dim);">避免与 NYU AutoChip 论文、ChipAgents 公司冲突。外部材料统一用 AutoIC。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-19 → 05-20</div>
+          <div class="timeline-title">N+30 — 顶层 ChipTop 综合 + GR DEF</div>
+          <p style="margin:4px 0;color:var(--text-dim);">10 个 leaf GDS+LEF 全齐，Scratchpad 通过 <code>assign output=0</code> 防 yosys 优化。ChipTop 综合通过，CTS + Global Routing DEF 产出。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-21</div>
+          <div class="timeline-title">Phase 2 Hierarchical Milestone — 10 leaves GDS + ChipTop GR DEF</div>
+          <p style="margin:4px 0;color:var(--text-dim);">10 leaf GDS 共 2.3 GB + ChipTop CTS+GR DEF 全部齐齐落盘。Phase 2 hierarchical staging milestone 达成。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-22</div>
+          <div class="timeline-title">Phase 3a + 3b.1 全完成（11-Agent 扩展）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">3a Foundation：6 step 落地 + 52/52 tests + 2 librelane patches。3b.1 Refinement：5/6 task 落地 + 89/89 tests + 5 librelane patches。Custom RTL Agent v2 + co-STA contract + Multi-pkg DSE。</p>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-date">2026-05-24 → 现在</div>
+          <div class="timeline-title">N+15 retreat chain — ChipTop 2x2 真 PD（live）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">retreat 链触发 16MHz 降频 + ChipTop 缩到 2x2 tile；当前在 OpenROAD step 34/80 detailed_placement，41k 个 buffer，442k cells + 85 macros 在 DPL 4.8h+。/proc 检查显示 userland 跑满（非死锁），等收敛后 GR/DRT。</p>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">2026-05-26</div>
+          <div class="timeline-title">librelane patch #7-9 + pydantic_ai 离线侧装 + real-graph e2e PASS</div>
+          <p style="margin:4px 0;color:var(--text-dim);">corner.tcl <code>is_virtual</code> / <code>report_clock_*</code> / <code>est::check_corner_wire_cap</code> 三处补丁。cowork VM (aarch64) 跨架构下载 x86_64 wheels → base64 chunked kubectl exec → pod 离线 <code>pip --no-index</code>。<code>_route_after_signoff_v2</code> 真 LangGraph 6 跳 retreat 链验证通过：pd→cts→synth→chiptop_integration→architecture→abort。</p>
+        </div>
+        <div class="timeline-item future">
+          <div class="timeline-date">2026-06+</div>
+          <div class="timeline-title">Production Restore — 逐项修复剩余 tape-out 妥协</div>
+          <p style="margin:4px 0;color:var(--text-dim);">N+15.3 出 routed GDS 之后进入 "production restore" 阶段：恢复 4MB L2 / OpenRAM 多端口 SRAM / RTL-MP / vendor yosys / 功能验证 / Caravan wrapper + Efabless precheck 等剩余项。</p>
+        </div>
+        <div class="timeline-item future">
+          <div class="timeline-date">2026-09+（Phase 3 启动）</div>
+          <div class="timeline-title">11-Agent 量产化扩展（Phase 3 · 4 个子阶段）</div>
+          <p style="margin:4px 0;color:var(--text-dim);">Production Restore 完成后启动 Phase 3：9-agent → 11-agent（新增 03 Packaging Architecture + 09 DFT，按 spec 自适应激活）。4 个子阶段 3a/3b/3c/3d 顺序推进 — Foundation（月 9-12）→ Refinement（月 12-14）→ Commercial EDA（月 14-16）→ Chiplet Integration（月 16-18）。覆盖 MCU → 高端 AI 加速器全光谱。</p>
+        </div>
+      </div>
+
+      <h2>当前 live 状态（N+15.3 retreat）</h2>
+      <div class="card accent">
+        <div class="card-title">截至 2026-05-26 实时快照</div>
+        <p><strong>状态</strong>：N+15.3 在 pod 上跑 ChipTop 2x2 真 PD，触发了 LangGraph orchestrator 的 retreat 链（16MHz 降频 + tile 缩为 2x2）。当前 OpenROAD step 34/80 <code>detailed_placement</code>，PID 671723/673619，已跑 4.8h+。</p>
+        <p><strong>规模</strong>：442k cells + 85 macros + 41k buffer。/proc schedstat 显示 child PID 在 userland 跑满 98% CPU、3.36 GB RSS，非死锁。已 patch librelane 9 处（含本周新增 #7-9 corner.tcl + #6 pdn.tcl 跳 PSM check_power_grid）。</p>
+        <p><strong>Phase 3 并行进展</strong>：pydantic_ai 跨架构离线侧装成功（aarch64 cowork VM → x86_64 pod via base64 chunked kubectl exec）。<code>_route_after_signoff_v2</code> 真 LangGraph dispatcher 6 跳 retreat（pd→cts→synth→chiptop_integration→architecture→abort）e2e PASS — 11-agent 扩展逻辑被真代码（非 driver shortcut）验证。</p>
+        <p><strong>下一步</strong>：等 DPL 收敛后进入 GR/DRT，出 routed GDS 即关闭 N+15.3 retreat。然后进入 Production Restore 阶段，逐项修复剩余 tape-out 妥协。</p>
+      </div>
+
+      <h2>Tape-out 严格审计（14 项妥协清单）</h2>
+      <p>当前的 Phase 2 run 是 <strong>flow demonstration</strong>，不是 silicon submission。每项妥协都被严格记录、必须逐项修复才能声称 tape-out。Phase 3a/3b.1 已修复 3 项（STA / Lint / Caravel precheck）；剩余项在 Production Restore 阶段执行（预计 3-5 pod session/项）：</p>
+
+      <table>
+        <thead><tr><th style="width:5%;">#</th><th>妥协项</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>L2 缩小到 64KB（应为 4MB / 8-bank）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>2</td><td><code>cc_dir_ext</code> / <code>mem_0_ext</code> placeholder LEF</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>3</td><td>placeholder LEF size 236→500 µm（任意值）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>4</td><td>placeholder LEF <code>CLASS COVER</code>（PDN 跳过）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>5</td><td>3 个 STA pass 全跳过</td><td><span class="tag green">✅ N+11</span></td></tr>
+          <tr><td>6</td><td>4 个 Lint check 全跳过</td><td><span class="tag green">✅ N+10</span></td></tr>
+          <tr><td>7</td><td>4 个 KLayout 步骤全跳过</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>8</td><td>MacroCompiler <code>compileavailable</code>（不匹配 mem 静默丢弃）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>9</td><td>Shelf-pack macro 布局（非 connectivity-aware）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>10</td><td>sv2v 转译 SV→V（bypass yosys 0.64 bug）</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>11</td><td>无 RTL 功能验证</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>12</td><td>无 Netgen LVS run</td><td><span class="tag rose">❌</span></td></tr>
+          <tr><td>13</td><td>无 Caravel/Caravan wrapper + Efabless precheck</td><td><span class="tag green">✅ N+13</span></td></tr>
+          <tr><td>14</td><td>多端口 SRAM R 端口静默 tie-off</td><td><span class="tag amber">⚠️</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="card purple" style="margin-top:24px;">
+        <p style="margin:0;font-size:15px;color:var(--text);">
+        <strong>诚实表态</strong>：14 项中 3 项已 ✅（STA / Lint / Caravel precheck），剩余项必须每一项 ❌→✅ 后才能声称 tape-out 级。当前定位是 <em>flow demonstration</em>，N+15.3 出 routed GDS 后进入 Production Restore 阶段逐项修复。这是项目主动接受的严格性，不是被发现的问题。
+        </p>
+      </div>
+
+      <div class="page-nav">
+        <a href="04-engineering.html">
+          <span class="nav-dir">← 上一页</span>
+          <span class="nav-title">04 · 工程实现</span>
+        </a>
+        <a href="06-roadmap.html" class="right">
+          <span class="nav-dir">下一页 →</span>
+          <span class="nav-title">06 · 路线图</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
